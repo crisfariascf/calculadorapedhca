@@ -1,0 +1,1051 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Calculadora de Antibioticoterapia Pediátrica — HCA</title>
+<style>
+:root{--navy:#17365d;--blue:#315d9b;--light:#eef4fb;--green:#dcebd2;--yellow:#fff1b8;--red:#ffe1df;--gray:#667085;--mlbg:#eafaf0;--mlbord:#3fa563}
+*{box-sizing:border-box} body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;margin:0;background:#f5f7fa;color:#172033}
+header{background:linear-gradient(135deg,var(--navy),var(--blue));color:white;padding:24px 18px}
+header .wrap{max-width:1600px;margin:auto}main{max-width:1600px;margin:auto} h1{margin:0 0 7px;font-size:26px} h2{color:var(--navy);margin-top:0}
+.subtitle{opacity:.92}.badge{display:inline-block;background:#fff;color:var(--navy);padding:5px 9px;border-radius:999px;font-size:12px;font-weight:700;margin-top:10px;margin-right:6px}
+main{padding:14px}.app-shell{display:grid;grid-template-columns:minmax(420px,0.95fr) minmax(520px,1.05fr);gap:14px;align-items:start}.left-pane,.right-pane{height:calc(100dvh - 142px);min-height:480px;overflow-y:auto;scrollbar-gutter:stable;padding:2px 5px 8px 2px}.right-pane{border-left:1px solid #dbe2ea;padding-left:14px}.pane-heading{position:sticky;top:0;z-index:5;background:#f5f7fa;padding:3px 0 9px;margin-bottom:1px;font-size:12px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:var(--gray)}.card{background:white;border-radius:14px;padding:18px;margin-bottom:16px;box-shadow:0 3px 14px #1c35551a;border:1px solid #e6eaf0}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px}.grid4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:13px}.left-pane .grid3,.left-pane .grid4{grid-template-columns:repeat(2,minmax(0,1fr))}.left-pane .pathChoice{grid-template-columns:repeat(2,minmax(0,1fr))}
+label{display:block;font-size:13px;font-weight:700;color:#344054;margin-bottom:6px} input,select{width:100%;padding:11px;border:1px solid #cbd5e1;border-radius:9px;background:white;font-size:15px}
+.checks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.check{display:flex;gap:9px;align-items:flex-start;padding:10px;border:1px solid #dde3eb;border-radius:9px;background:#fafbfc}.check input{width:auto;margin-top:3px}
+button{width:100%;padding:14px;border:0;border-radius:10px;background:var(--navy);color:white;font-size:16px;font-weight:800;cursor:pointer}button:hover{filter:brightness(1.08)}
+.alert{padding:13px;border-radius:10px;margin:10px 0}.info{background:var(--light);border-left:5px solid var(--blue)}.warn{background:var(--yellow);border-left:5px solid #d79b00}.danger{background:var(--red);border-left:5px solid #c9362b}.ok{background:#e6f4e3;border-left:5px solid #4d8b3a}
+.result{display:block;min-height:220px}.result-placeholder{display:flex;min-height:150px;align-items:center;justify-content:center;text-align:center}.rx{background:#f8fafc;border:1px solid #dbe2ea;border-radius:10px;padding:14px;margin:10px 0}.rx h3{margin:0 0 8px;color:var(--navy)}.big{font-size:18px;font-weight:850;color:var(--navy)}.muted{color:var(--gray);font-size:13px;margin-top:6px}.step{padding:10px 12px;border-left:4px solid var(--blue);margin:9px 0;background:#f8fbff}.source{font-size:12px;color:#667085}
+.mlline{background:var(--mlbg);border-left:4px solid var(--mlbord);border-radius:6px;padding:8px 10px;margin-top:8px;font-size:16px;font-weight:800;color:#1c6b3c}
+.mlnote{background:#fff8ea;border-left:4px solid #d79b00;border-radius:6px;padding:7px 10px;margin-top:8px;font-size:12.5px;color:#7a5b00;font-weight:600}
+.pathChoice{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.pathBtn{border:2px solid #cbd5e1;border-radius:12px;padding:16px 10px;text-align:center;cursor:pointer;background:#fafbfc;font-weight:800;color:var(--navy);font-size:13.5px;transition:.15s}
+.pathBtn:hover{border-color:var(--blue)}
+.pathBtn.selected{border-color:var(--navy);background:var(--light);box-shadow:0 0 0 2px var(--navy) inset}
+.pathBtn .sub{display:block;font-weight:500;font-size:11px;color:var(--gray);margin-top:4px}
+.hidden{display:none!important}
+.catLabel{font-size:11.5px;font-weight:800;color:var(--gray);text-transform:uppercase;letter-spacing:.04em;margin:14px 0 8px}
+@media(max-width:1100px){.app-shell{grid-template-columns:minmax(370px,.9fr) minmax(460px,1.1fr)}.pathChoice{grid-template-columns:repeat(2,1fr)}.left-pane .checks{grid-template-columns:1fr}}
+@media(max-width:900px){.app-shell{display:block}.left-pane,.right-pane{height:auto;min-height:0;overflow:visible;padding:0}.right-pane{border-left:0;padding-left:0}.pane-heading{position:static}.result{min-height:0}}
+@media(max-width:700px){.grid,.grid3,.grid4,.checks{grid-template-columns:1fr}h1{font-size:21px}}
+@media print{button,.no-print,.pane-heading{display:none!important}body{background:white}.app-shell{display:block}.left-pane,.right-pane{height:auto;overflow:visible}.right-pane{border:0;padding:0}.card{box-shadow:none;break-inside:avoid}}
+</style>
+</head>
+<body>
+<header><div class="wrap"><h1>Calculadora de Antibioticoterapia Inicial em Pediatria</h1>
+<div class="subtitle">Escolha, dose e duração: protocolo HCA • Apresentações, reconstituição e conversão em mL: RFOFOS 2026 • Regras práticas complementares: Prescrição no Pronto Socorro Pediatria 2026</div>
+<span class="badge">Atualizado em 04/08/2026</span><span class="badge">uso clínico de apoio</span><span class="badge">funcionamento offline</span></div></header>
+<main>
+<div class="app-shell">
+<section class="left-pane" aria-label="Dados e seleção do tratamento">
+<div class="pane-heading">Dados, apresentações e quadro clínico</div>
+
+<div class="card">
+<h2>1. Dados do paciente</h2>
+<div class="grid4">
+<div><label>Idade</label><input id="age" type="number" min="0" step="0.1" placeholder="Ex.: 18" oninput="onPatientChange()"></div>
+<div><label>Unidade da idade</label><select id="ageUnit" onchange="onPatientChange()"><option value="months">meses</option><option value="years" selected>anos</option></select></div>
+<div><label>Peso (kg)</label><input id="weight" type="number" min="0.5" step="0.1" placeholder="Ex.: 12,5" oninput="onPatientChange()"></div>
+<div><label>Sexo</label><select id="sex" onchange="onPatientChange()"><option value="f">Feminino</option><option value="m">Masculino</option></select></div>
+</div>
+<div id="ageAutoInfo" class="alert info" style="margin-top:12px;display:none"></div>
+<div class="checks" style="margin-top:12px">
+<label class="check"><input type="checkbox" id="global_atb30" onchange="onPatientChange()"> Uso de antibiótico nos últimos 30 dias / falha terapêutica recente <span style="font-weight:400;color:var(--gray)">(marca automaticamente os critérios equivalentes nos módulos de OMA, sinusite e celulite)</span></label>
+<label class="check"><input type="checkbox" id="renal_on" onchange="onPatientChange()"> Considerar ajuste de dose para insuficiência renal</label>
+</div>
+<div id="renalBox" class="hidden" style="margin-top:10px;border:1px solid #dde3eb;border-radius:9px;padding:12px;background:#fafbfc">
+<div class="grid3">
+<div><label>Creatinina sérica (mg/dL)</label><input id="renal_cr" type="number" min="0.05" step="0.01" placeholder="Ex.: 0,5" oninput="onPatientChange()"></div>
+<div><label>Altura/comprimento (cm)</label><input id="renal_h" type="number" min="20" step="0.5" placeholder="Ex.: 90" oninput="onPatientChange()"></div>
+<div id="renal_pretermWrap" class="hidden"><label>Faixa de k (Schwartz)</label>
+<select id="renal_preterm" onchange="onPatientChange()"><option value="n">Nascido a termo (k=0,45)</option><option value="s">Pré-termo até 1 ano (k=0,33)</option></select></div>
+</div>
+<div id="renalResult" class="alert" style="margin-top:10px"></div>
+<div class="muted">Clearance de creatinina estimado pela fórmula de Schwartz: ClCr = k × altura (cm) / creatinina sérica. k é escolhido automaticamente a partir da idade e do sexo informados acima (0,45 em &lt;1 ano a termo; 0,33 em pré-termo &lt;1 ano; 0,55 em crianças/adolescentes; 0,70 apenas em adolescente masculino (automático a partir de 10 anos)) — fonte: HCA.</div>
+</div>
+</div>
+
+<div class="card no-print">
+<h2>2. Apresentações e reconstituições <span style="font-weight:500;font-size:13px;color:var(--gray)">(RFOFOS 2026; penicilina benzatina complementada pelo guia de PS 2026)</span></h2>
+<div class="grid4">
+<div><label>Amoxicilina (suspensão)</label><select id="amoxConc"><option value="50">250 mg/5 mL</option><option value="80">400 mg/5 mL</option></select></div>
+<div><label>Amoxicilina + Clavulanato</label><select id="clavConc"><option value="50">250+62,5 mg/5 mL</option><option value="80">400+57 mg/5 mL</option></select></div>
+<div><label>Cefadroxila (suspensão)</label><select id="cefadroxConc"><option value="50">250 mg/5 mL</option><option value="100">500 mg/5 mL</option></select></div>
+<div><label>Ampicilina EV/IM</label><select id="ampConc"><option value="100">500 mg → 100 mg/mL</option><option value="200" selected>1 g → 200 mg/mL</option></select></div>
+<div><label>Cefepime reconstituído</label><select id="cefepimeConc"><option value="90" selected>FA 1 g → 90 mg/mL</option><option value="160">FA 2 g → 160 mg/mL</option></select></div>
+<div><label>Gentamicina (ampola)</label><select id="gentaConc"><option value="20">20 mg/mL</option><option value="40" selected>40 mg/mL</option><option value="80">80 mg/mL</option></select></div>
+<div><label>Amicacina (ampola)</label><select id="amicaConc"><option value="50" selected>50 mg/mL</option><option value="250">250 mg/mL</option></select></div>
+<div><label>Penicilina benzatina — concentração final</label><select id="penBenzConc"><option value="300000" selected>300.000 UI/mL (regra prática PS 2026)</option><option value="">Não calcular mL / conferir bula</option></select></div>
+</div>
+<div class="alert warn" style="margin-top:12px"><b>Leitura dos volumes parenterais:</b> o primeiro valor em mL indica quanto retirar da ampola/frasco após reconstituição. Quando houver limite de concentração para infusão, o resultado também mostra o <b>volume final mínimo</b>; não administrar automaticamente o volume de retirada como volume final EV.</div>
+<div class="alert info">Concentrações fixas aplicadas automaticamente incluem: Cefalexina 50 mg/mL, Azitromicina 40 mg/mL, Cefuroxima axetil 50 mg/mL, Cefaclor 50 mg/mL, SMX+TMP 40+8 mg/mL VO, Ceftriaxona 100 mg/mL EV e 250 mg/mL IM, Oxacilina 100 mg/mL, Vancomicina 50 mg/mL, entre outras. A Ampicilina+Sulbactam reconstituída a 250 mg/mL de fármaco total corresponde a aproximadamente <b>166,7 mg/mL do componente ampicilina</b>, usado no cálculo das doses expressas em ampicilina.</div>
+</div>
+
+<div class="card">
+<h2>3. Qual quadro você está avaliando?</h2>
+
+<div class="catLabel">Pele e partes moles</div>
+<div class="pathChoice">
+<div class="pathBtn" id="pathBtn_celulite" onclick="setPath('celulite')">CELULITE<span class="sub">não complicada</span></div>
+<div class="pathBtn" id="pathBtn_celulitePre" onclick="setPath('celulitePre')">CELULITE PRÉ-SEPTAL</div>
+<div class="pathBtn" id="pathBtn_celulitePos" onclick="setPath('celulitePos')">CELULITE PÓS-SEPTAL / ORBITÁRIA</div>
+<div class="pathBtn" id="pathBtn_erisipela" onclick="setPath('erisipela')">ERISIPELA</div>
+<div class="pathBtn" id="pathBtn_impetigo" onclick="setPath('impetigo')">IMPETIGO</div>
+</div>
+
+<div class="catLabel">ORL e vias aéreas superiores</div>
+<div class="pathChoice">
+<div class="pathBtn" id="pathBtn_faringo" onclick="setPath('faringo')">FARINGOAMIGDALITE</div>
+<div class="pathBtn" id="pathBtn_oma" onclick="setPath('oma')">OTITE MÉDIA AGUDA</div>
+<div class="pathBtn" id="pathBtn_sinusite" onclick="setPath('sinusite')">SINUSITE BACTERIANA AGUDA</div>
+</div>
+
+<div class="catLabel">Trato urinário e gastrointestinal</div>
+<div class="pathChoice">
+<div class="pathBtn" id="pathBtn_itu" onclick="setPath('itu')">ITU COMUNITÁRIA</div>
+<div class="pathBtn" id="pathBtn_diarreia" onclick="setPath('diarreia')">DIARREIA BACTERIANA</div>
+</div>
+
+<div class="catLabel">SNC e vias respiratórias baixas</div>
+<div class="pathChoice">
+<div class="pathBtn" id="pathBtn_meningite" onclick="setPath('meningite')">MENINGITE<span class="sub">tratamento empírico</span></div>
+<div class="pathBtn" id="pathBtn_pneumoNC" onclick="setPath('pneumoNC')">PNEUMONIA COMUNITÁRIA<span class="sub">não complicada</span></div>
+<div class="pathBtn" id="pathBtn_pneumoComp" onclick="setPath('pneumoComp')">PNEUMONIA COMUNITÁRIA<span class="sub">complicada</span></div>
+<div class="pathBtn" id="pathBtn_pneumoNoso" onclick="setPath('pneumoNoso')">PNEUMONIA NOSOCOMIAL</div>
+</div>
+</div>
+
+<!-- ================= CELULITE ================= -->
+<div id="celuliteModule" class="path-module hidden">
+<div class="card"><h2>Celulite — local de tratamento</h2>
+<div><label>Local</label><select id="cel_local" onchange="toggleShow('cel_hosp',this.value==='hosp')">
+<option value="amb">Ambulatorial</option><option value="hosp">Hospitalar (risco de sepse)</option></select></div>
+<div id="cel_hosp" class="hidden" style="margin-top:10px"><div class="checks">
+<label class="check"><input type="checkbox" id="cel_falha"> Suspeita de falha do tratamento ambulatorial</label>
+<label class="check"><input type="checkbox" id="cel_mrsa"> Suspeita de MRSA (toxemia, drenagem purulenta, imunocomprometido, fator de risco)</label>
+</div></div>
+<br><button onclick="calcCelulite()">GERAR CONDUTA — CELULITE</button></div>
+</div>
+
+<!-- ================= CELULITE PRÉ-SEPTAL ================= -->
+<div id="celulitePreModule" class="path-module hidden">
+<div class="card"><h2>Celulite Pré-Septal</h2>
+<div class="grid">
+<div><label>Apresentação</label><select id="cp_tipo"><option value="nc">Não complicada</option><option value="c">Complicada</option></select></div>
+<div><label>Alergia à penicilina</label><select id="cp_alergia"><option value="n">Não</option><option value="s">Sim</option></select></div>
+</div>
+<br><button onclick="calcCelulitePre()">GERAR CONDUTA — CELULITE PRÉ-SEPTAL</button></div>
+</div>
+
+<!-- ================= CELULITE PÓS-SEPTAL ================= -->
+<div id="celulitePosModule" class="path-module hidden">
+<div class="card"><h2>Celulite Pós-Septal ou Orbitária</h2>
+<div class="checks">
+<label class="check"><input type="checkbox" id="cpo_intra"> Envolvimento intracraniano</label>
+<label class="check"><input type="checkbox" id="cpo_mrsa"> Suspeita de MRSA</label>
+</div>
+<br><button onclick="calcCelulitePos()">GERAR CONDUTA — CELULITE PÓS-SEPTAL</button></div>
+</div>
+
+<!-- ================= ERISIPELA ================= -->
+<div id="erisipelaModule" class="path-module hidden">
+<div class="card"><h2>Erisipela</h2>
+<div class="checks">
+<label class="check"><input type="checkbox" id="eri_sist"> Sintomas sistêmicos (febre, calafrios) — favorece via EV</label>
+</div>
+<br><button onclick="calcErisipela()">GERAR CONDUTA — ERISIPELA</button></div>
+</div>
+
+<!-- ================= IMPETIGO ================= -->
+<div id="impetigoModule" class="path-module hidden">
+<div class="card"><h2>Impetigo</h2>
+<div><label>Extensão</label><select id="imp_tipo" onchange="toggleShow('imp_sist_wrap',this.value==='sistemico')">
+<option value="topico">Localizado — tratamento tópico</option><option value="sistemico">Extenso / sistêmico</option></select></div>
+<div id="imp_sist_wrap" class="hidden" style="margin-top:10px">
+<div><label>Local de tratamento</label><select id="imp_local"><option value="amb">Ambulatorial</option><option value="hosp">Hospitalar</option></select></div>
+<div class="checks" style="margin-top:10px">
+<label class="check"><input type="checkbox" id="imp_mrsa"> Suspeita de MRSA</label>
+<label class="check"><input type="checkbox" id="imp_alerpen"> Alérgico à penicilina</label>
+<label class="check"><input type="checkbox" id="imp_aleramox"> Alérgico à amoxicilina</label>
+<label class="check"><input type="checkbox" id="imp_sist_sinais"> Sintomas sistêmicos / lesões numerosas / linfadenomegalia / acometimento profundo</label>
+</div></div>
+<br><button onclick="calcImpetigo()">GERAR CONDUTA — IMPETIGO</button></div>
+</div>
+
+<!-- ================= FARINGOAMIGDALITE ================= -->
+<div id="faringoModule" class="path-module hidden">
+<div class="card"><h2>Faringoamigdalite</h2>
+<div class="checks"><label class="check"><input type="checkbox" id="far_alergia"> Alergia à penicilina</label></div>
+<br><button onclick="calcFaringo()">GERAR CONDUTA — FARINGOAMIGDALITE</button></div>
+</div>
+
+<!-- ================= OMA ================= -->
+<div id="omaModule" class="path-module hidden">
+<div class="card"><h2>Otite Média Aguda</h2>
+<div class="alert info" id="oma_idadeTxt" style="margin-bottom:10px">Idade considerada: informe no topo.</div>
+<div class="checks">
+<label class="check"><input type="checkbox" id="oma_noPO"> Não ingere / não tolera VO</label>
+<label class="check"><input type="checkbox" id="oma_aler"> Alérgico à amoxicilina</label>
+<label class="check"><input type="checkbox" id="oma_creche"> Frequenta creche <span style="font-weight:400;color:var(--gray)">(dose dobrada se também &lt;2 anos, aplicado automaticamente)</span></label>
+<label class="check"><input type="checkbox" id="oma_conj"> Conjuntivite purulenta bilateral</label>
+<label class="check"><input type="checkbox" id="oma_recorr"> OMA recorrente</label>
+<label class="check"><input type="checkbox" id="oma_atb30"> Uso de antibiótico nos últimos 30 dias</label>
+<label class="check"><input type="checkbox" id="oma_falha"> Falha do tratamento em 48–72h</label>
+</div>
+<br><button onclick="calcOMA()">GERAR CONDUTA — OMA</button></div>
+</div>
+
+<!-- ================= SINUSITE ================= -->
+<div id="sinusiteModule" class="path-module hidden">
+<div class="card"><h2>Sinusite Bacteriana Aguda</h2>
+<div class="alert info" id="sin_idadeTxt" style="margin-bottom:10px">Idade considerada: informe no topo.</div>
+<div class="checks">
+<label class="check"><input type="checkbox" id="sin_noPO"> Não ingere / não tolera VO</label>
+<label class="check"><input type="checkbox" id="sin_creche"> Frequenta creche / prevalência de pneumococo resistente na comunidade <span style="font-weight:400;color:var(--gray)">(dose dobrada se também &lt;2 anos, aplicado automaticamente)</span></label>
+<label class="check"><input type="checkbox" id="sin_severo"> Quadro severo</label>
+<label class="check"><input type="checkbox" id="sin_atb30"> Uso de antibiótico nos últimos 30 dias</label>
+</div>
+<br><button onclick="calcSinusite()">GERAR CONDUTA — SINUSITE</button></div>
+</div>
+
+<!-- ================= ITU ================= -->
+<div id="ituModule" class="path-module hidden">
+<div class="card"><h2>ITU Comunitária</h2>
+<div><label>Apresentação</label><select id="itu_tipo" onchange="toggleShow('itu_febril_wrap',this.value==='febril')">
+<option value="afebril">ITU afebril (baixa)</option><option value="febril">ITU febril (alta / pielonefrite)</option></select></div>
+<div id="itu_febril_wrap" class="hidden" style="margin-top:10px">
+<div class="alert info" id="itu_idadeTxt" style="margin-bottom:10px">Idade considerada: informe no topo.</div>
+<div class="checks">
+<label class="check"><input type="checkbox" id="itu_urosepse"> Urosepse ou bacteremia</label>
+<label class="check"><input type="checkbox" id="itu_imuno"> Imunocomprometido</label>
+<label class="check"><input type="checkbox" id="itu_vomito"> Vômitos / incapacidade de ingesta VO</label>
+<label class="check"><input type="checkbox" id="itu_segmento"> Dificuldade de seguimento adequado</label>
+<label class="check"><input type="checkbox" id="itu_falha"> Falha no tratamento ambulatorial</label>
+</div></div>
+<br><button onclick="calcITU()">GERAR CONDUTA — ITU</button></div>
+</div>
+
+<!-- ================= DIARREIA ================= -->
+<div id="diarreiaModule" class="path-module hidden">
+<div class="card"><h2>Diarreia Bacteriana</h2>
+<div class="checks">
+<label class="check"><input type="checkbox" id="dia_sist"> Sintomas sistêmicos importantes</label>
+<label class="check"><input type="checkbox" id="dia_semalt"> Sem outra alternativa segura e eficaz (habilita ciprofloxacino)</label>
+</div>
+<br><button onclick="calcDiarreia()">GERAR CONDUTA — DIARREIA BACTERIANA</button></div>
+</div>
+
+<!-- ================= MENINGITE ================= -->
+<div id="meningiteModule" class="path-module hidden">
+<div class="card"><h2>Meningite — tratamento empírico</h2>
+<div><label>Faixa etária <span style="font-weight:400;color:var(--gray)">(pré-selecionada a partir da idade informada no topo — ajuste se necessário)</span></label><select id="men_faixa">
+<option value="rn">Recém-nascido</option>
+<option value="1a3">1 a 3 meses</option>
+<option value="3a5">3 meses a 5 anos</option>
+<option value="gt5">&gt; 5 anos</option>
+</select></div>
+<div class="checks" style="margin-top:10px">
+<label class="check"><input type="checkbox" id="men_meningo"> Quadro sugestivo de sepse meningocócica (favorece monoterapia com ceftriaxona, 3m–5a)</label>
+</div>
+<br><button onclick="calcMeningite()">GERAR CONDUTA — MENINGITE</button></div>
+</div>
+
+<!-- ================= PNEUMONIA NÃO COMPLICADA ================= -->
+<div id="pneumoNCModule" class="path-module hidden">
+<div class="card"><h2>Pneumonia Comunitária Não Complicada</h2>
+<div><label>Local de tratamento</label><select id="pnc_local" onchange="pncToggle()">
+<option value="amb">Ambulatorial</option><option value="hosp">Hospitalar</option></select></div>
+
+<div id="pnc_amb_wrap" style="margin-top:10px">
+<div class="alert info" style="margin-bottom:10px">Faixa etária considerada automaticamente: <b id="pnc_faixaTxt">—</b> (a partir da idade informada no topo).</div>
+<div class="checks">
+<label class="check" id="pnc_atipica_wrap"><input type="checkbox" id="pnc_atipica"> Suspeita de pneumonia atípica <span style="font-weight:400;color:var(--gray)">(tratamento válido apenas se &gt;5 anos)</span></label>
+<label class="check"><input type="checkbox" id="pnc_alergia"> Alérgico a penicilinas</label>
+</div></div>
+
+<div id="pnc_hosp_wrap" class="hidden" style="margin-top:10px">
+<label>Condição clínica <span style="font-weight:400;color:var(--gray)">(opções filtradas pela idade informada no topo)</span></label>
+<select id="pnc_cond" onchange="pncCondChanged()">
+<option value="rn2m" data-min="0" data-max="2">RN a 2 meses</option>
+<option value="gt3m" data-min="3" data-max="9999">&gt; 3 meses (sem outras condições abaixo)</option>
+<option value="grave" data-min="3" data-max="9999">&gt; 3 meses, grave e séptico</option>
+<option value="usoatb" data-min="3" data-max="9999">&gt; 3 meses, com uso anterior de ATB</option>
+<option value="semimun" data-min="3" data-max="9999">&gt; 3 meses, sem imunização completa contra hemófilos</option>
+<option value="aspirativa" data-min="3" data-max="9999">&gt; 3 meses, aspirativa com risco de anaeróbios</option>
+<option value="atipicos" data-min="60" data-max="9999">&gt; 5 anos, infecção por germes atípicos</option>
+<option value="imunossup" data-min="3" data-max="9999">&gt; 3 meses, imunossuprimido</option>
+</select>
+<div class="checks" style="margin-top:10px" id="pnc_conjuntivite_wrap">
+<label class="check"><input type="checkbox" id="pnc_conjuntivite"> Conjuntivite associada (RN a 2 meses)</label>
+</div></div>
+<br><button onclick="calcPneumoNC()">GERAR CONDUTA — PNEUMONIA NÃO COMPLICADA</button></div>
+</div>
+
+<!-- ================= PNEUMONIA COMPLICADA ================= -->
+<div id="pneumoCompModule" class="path-module hidden">
+<div class="card"><h2>Pneumonia Comunitária Complicada</h2>
+<label>Condição clínica</label>
+<select id="pc_cond">
+<option value="derrame">Derrame pleural</option>
+<option value="derrame_semmelhora">Derrame pleural sem melhora após drenagem</option>
+<option value="lt2a">&lt; 2 anos sem melhora após drenagem (associar)</option>
+<option value="porta">Com porta de entrada, sem melhora após drenagem (associar)</option>
+<option value="abscesso">Abscesso pulmonar</option>
+<option value="imunossup">Pacientes imunossuprimidos / em tratamento antineoplásico</option>
+<option value="hiv">Portador de HIV sem TARV ou tratamento irregular</option>
+<option value="cateter">Internação recente com uso de cateter central ou cirurgias</option>
+<option value="varicela">Varicela / escarlatina / sepse</option>
+</select>
+<br><br><button onclick="calcPneumoComp()">GERAR CONDUTA — PNEUMONIA COMPLICADA</button></div>
+</div>
+
+<!-- ================= PNEUMONIA NOSOCOMIAL ================= -->
+<div id="pneumoNosoModule" class="path-module hidden">
+<div class="card"><h2>Pneumonia Nosocomial</h2>
+<label>Condição clínica</label>
+<select id="pn_cond">
+<option value="naovm">Pneumonia não associada à VM</option>
+<option value="pav_lt15">PAV — &lt;15 dias de internamento em UTI/VM, sem uso prévio de ATB de largo espectro nem colonização por MDR</option>
+<option value="pav_15a30">PAV — ≥15 e &lt;30 dias de internamento/UTI e VM &gt;72h, com uso de ATB de largo espectro, sem colonização por MDR</option>
+<option value="pav_ge30">PAV — ≥30 dias de UTI e VM &gt;72h, com colonização por MDR ou uso de vários esquemas</option>
+</select>
+<div class="checks" style="margin-top:10px">
+<label class="check"><input type="checkbox" id="pn_grave"> Pneumonia grave, com risco de S. aureus resistente à oxacilina (considerar associar vancomicina)</label>
+</div>
+<br><button onclick="calcPneumoNoso()">GERAR CONDUTA — PNEUMONIA NOSOCOMIAL</button></div>
+</div>
+
+</section>
+
+<aside class="right-pane" aria-label="Resultado da prescrição">
+<div class="pane-heading">Resultado — permanece visível enquanto você preenche</div>
+<div id="result" class="card result">
+<h2>Resultado — Conduta e Prescrição</h2>
+<div id="out"><div class="alert info result-placeholder"><div><b>O resultado aparecerá aqui.</b><br>Informe os dados do paciente, escolha o quadro clínico e clique em “Gerar conduta”.</div></div></div>
+<div class="alert warn"><b>Conferência obrigatória:</b> a normatização HCA foi elaborada em agosto/2023 e trazia revisão prevista para agosto/2025. Portanto, este HTML preserva o HCA como base institucional solicitada, mas sinaliza inconsistências internas e usa RFOFOS/Pronto Socorro apenas para confirmar apresentações, reconstituições e regras práticas. Confirme validação institucional atual, cultura/antibiograma, função renal, alergias, apresentação disponível e cálculo final antes de prescrever.</div>
+</div>
+
+<div class="card source">
+<b>Base documental e hierarquia aplicada:</b><br>
+• <b>Fonte principal para indicação, escolha, dose, via e duração:</b> “Normatização de Antibioticoterapia Inicial em Pediatria” — HCA Dr. Severino Bezerra de Carvalho, Campina Grande, elaborada em agosto/2023. O próprio documento previa revisão em agosto/2025; a calculadora exibe alertas quando o texto contém lacunas ou limites conflitantes.<br>
+• <b>Fonte para apresentações, reconstituição, concentração máxima de infusão e conversão em mL:</b> RFOFOS 2026 — Hospital Infantil Albert Sabin, atualizado em fevereiro/2026.<br>
+• <b>Confirmação complementar de regras práticas em mL:</b> “Prescrição no Pronto Socorro — Pediatria, ficha verde à vermelha”, edição 2026. Foi usado sobretudo para confirmar macetes de suspensão oral e a opção de reconstituição da Penicilina Benzatina a 300.000 UI/mL; a bula do produto local continua prevalecendo para o volume final.<br>
+<b>Correções relevantes desta versão:</b> SMX+TMP passou a ser calculado explicitamente pelos dois componentes (relação 5:1); Ampicilina+Sulbactam usa a concentração equivalente de ampicilina; Ceftriaxona mostra volumes EV e IM separadamente; Cefepime respeita o teto diário quando assim escrito no HCA; aminoglicosídeos e Piperacilina/Tazobactam geram mL; e a lógica da OMA separa conjuntivite purulenta da indicação de dose alta com clavulanato.<br>
+<b>Notas técnicas:</b> Metronidazol suspensão é convertido pelo teor ativo de 25 mg/mL. Para fármacos sem formulação líquida padronizada nas fontes, a calculadora mantém a dose em mg e exige confirmação da apresentação. O ajuste renal é um apoio baseado na tabela HCA e não substitui farmacocinética/níveis séricos quando indicados.
+</div>
+</aside>
+</div>
+</main>
+
+<script>
+const $=id=>document.getElementById(id);
+function yes(id){const el=$(id);return !!(el&&el.checked)}
+function round(x,d=1){let p=10**d;return Math.round(x*p)/p}
+function rxBox(name, details, calc, note=''){const rk=classifyRenal(name);const attr=rk?` data-renal="${rk}"`:'';return `<div class="rx"${attr}><h3>${name}</h3><div>${details}</div><div class="big">${calc}</div>${note?`<div class="muted">${note}</div>`:''}</div>`}
+function toggleShow(id,show){const el=$(id);if(el)el.classList.toggle('hidden',!show)}
+const MAXBIG=999999; // sem dose máxima diária especificada no protocolo
+
+function W(){return parseFloat($('weight').value)}
+function ageMonths(){let a=parseFloat($('age').value);return $('ageUnit').value==='years'?a*12:a}
+function checkPatient(){const w=W(),m=ageMonths();if(!Number.isFinite(w)||w<=0||!Number.isFinite(m)||m<0){alert('Informe idade e peso válidos do paciente.');return false}return true}
+
+/* ===================== IDADE — AUTOMAÇÃO ===================== */
+/* Idade já é coletada uma única vez no topo; os módulos abaixo leem ageMonths() em vez de perguntar de novo. */
+function isGt5y(){const m=ageMonths();return Number.isFinite(m)&&m>60}
+function isLt2y(){const m=ageMonths();return Number.isFinite(m)&&m<24}
+function isLt2m(){const m=ageMonths();return Number.isFinite(m)&&m<2}
+function isLt3m(){const m=ageMonths();return Number.isFinite(m)&&m<3}
+function faixaEtariaLabel(){
+ const m=ageMonths();
+ if(!Number.isFinite(m))return null;
+ if(m<1)return{v:'rn',t:'Recém-nascido (< 1 mês)'};
+ if(m<3)return{v:'1a3',t:'1 a 3 meses'};
+ if(m<=60)return{v:'3a5',t:'3 meses a 5 anos'};
+ return{v:'gt5',t:'> 5 anos'};
+}
+function onPatientChange(){
+ // painel informativo de idade
+ const m=ageMonths(); const info=$('ageAutoInfo');
+ if(Number.isFinite(m)&&m>=0){
+  const anos=(m/12).toFixed(1);
+  info.style.display='block';
+  info.innerHTML=`<b>Idade considerada:</b> ${round(m,1)} meses (≈ ${anos} anos) — ${isGt5y()?'&gt; 5 anos':'≤ 5 anos'}${isLt2y()?', &lt; 2 anos':''}${isLt2m()?', &lt; 2 meses':''}. Os critérios de idade dos protocolos abaixo (OMA, sinusite, pneumonia, ITU, meningite) são aplicados automaticamente a partir deste valor.`;
+ } else { info.style.display='none' }
+ // preterm k só relevante <1 ano
+ toggleShow('renal_pretermWrap', m<12);
+ // painel renal
+ toggleShow('renalBox', yes('renal_on'));
+ updateRenalPreview();
+ // pré-marcar módulos com "uso recente de ATB" a partir do toggle global (nunca desmarca manualmente o que o médico já marcou)
+ const g=yes('global_atb30');
+ if(g){ ['oma_atb30','sin_atb30','cel_falha'].forEach(id=>{ if($(id)) $(id).checked=true; }); }
+ // meningite: auto-selecionar faixa etária (mantendo possibilidade de o médico ajustar manualmente)
+ const fx=faixaEtariaLabel();
+ if(fx && $('men_faixa')) $('men_faixa').value=fx.v;
+ // pneumonia hospitalar: filtrar opções por idade
+ if(typeof filterPncCondOptions==='function') filterPncCondOptions();
+ if(typeof pncToggle==='function' && $('pneumoNCModule') && !$('pneumoNCModule').classList.contains('hidden')) pncToggle();
+ // OMA / Sinusite / ITU: mostrar idade considerada
+ const idadeFrase = Number.isFinite(m) ? `${round(m,1)} meses (≈ ${(m/12).toFixed(1)} anos)` : 'informe a idade no topo';
+ if($('oma_idadeTxt')) $('oma_idadeTxt').innerHTML=`Idade considerada: <b>${idadeFrase}</b>${Number.isFinite(m)?(isLt2y()?' — &lt; 2 anos':' — ≥ 2 anos'):''}.`;
+ if($('sin_idadeTxt')) $('sin_idadeTxt').innerHTML=`Idade considerada: <b>${idadeFrase}</b>${Number.isFinite(m)?(isLt2y()?' — &lt; 2 anos':' — ≥ 2 anos'):''}.`;
+ if($('itu_idadeTxt')) $('itu_idadeTxt').innerHTML=`Idade considerada: <b>${idadeFrase}</b>${Number.isFinite(m)?(isLt2m()?' — &lt; 2 meses (critério de internação aplicado automaticamente)':' — ≥ 2 meses'):''}.`;
+}
+function kFactor(){
+ const m=ageMonths();
+ if(m<12) return (yes('renal_preterm'))?0.33:0.45;
+ return ($('sex').value==='m' && m>=120)?0.70:0.55;
+}
+function computeTFG(){
+ const cr=parseFloat($('renal_cr').value), h=parseFloat($('renal_h').value);
+ if(!cr||!h||!Number.isFinite(ageMonths())) return null;
+ return kFactor()*h/cr;
+}
+function tfgBracket(tfg){
+ if(tfg>=50) return null;
+ if(tfg>=30) return '30-50';
+ if(tfg>=10) return '10-29';
+ return 'lt10';
+}
+function updateRenalPreview(){
+ const box=$('renalResult'); if(!box) return;
+ if(!yes('renal_on')){ box.innerHTML=''; box.className='alert'; return; }
+ const tfg=computeTFG();
+ if(tfg===null){ box.className='alert warn'; box.innerHTML='Informe creatinina sérica e altura/comprimento para estimar o clearance de creatinina.'; return; }
+ const bracket=tfgBracket(tfg);
+ box.className='alert '+(bracket?'danger':'ok');
+ box.innerHTML=`<b>ClCr estimado (Schwartz):</b> ≈ ${round(tfg,1)} mL/min/1,73m² (k=${kFactor()}) — ${bracket?('faixa de ajuste: TFG '+(bracket==='lt10'?'&lt; 10':bracket)+' mL/min/1,73m² — as doses geradas abaixo virão acompanhadas da sugestão de ajuste.'):'dentro da faixa normal — sem necessidade de ajuste pela tabela institucional.'}`;
+}
+
+/* Tabela de ajuste renal — HCA, "5. Ajuste de doses em caso de insuficiência renal" (fórmula de Schwartz) */
+const RENAL_TABLE = {
+ 'ACETILCEFUROXIMA': {normal:'30 mg/kg/dia, 8/8h','30-50':'30 mg/kg/dia, 8/8h','10-29':'15 mg/kg/dose, 12/12h',lt10:'15 mg/kg/dose, 24/24h'},
+ 'AMICACINA': {normal:'5–7,5 mg/kg/dose, 8/8h','30-50':'5–7,5 mg/kg/dose, 12–18h','10-29':'5–7,5 mg/kg/dose, 18–24h',lt10:'5–7,5 mg/kg/dose, 48–72h'},
+ 'AMOXICILINA': {normal:'50–90 mg/kg/dia, 8–12h','30-50':'50–90 mg/kg/dia, 8–12h','10-29':'8–20 mg/kg/dose, 12/12h',lt10:'8–20 mg/kg/dose, 24/24h'},
+ 'AMOXICILINA + CLAVULANATO': {normal:'50–90 mg/kg/dia, 8–12h','30-50':'50–90 mg/kg/dia, 8/8h','10-29':'8–20 mg/kg/dose, 12/12h',lt10:'8–20 mg/kg/dose, 24/24h'},
+ 'AMPICILINA': {normal:'100–200 mg/kg/dia, 6/6h','30-50':'35–50 mg/kg/dose, 6/6h','10-29':'35–50 mg/kg/dose, 8–12h',lt10:'35–50 mg/kg/dose, 12/12h'},
+ 'AMPICILINA + SULBACTAM': {normal:'100–200 mg/kg/dia, 6/6h','30-50':'35–50 mg/kg/dose, 6/6h','10-29':'35–50 mg/kg/dose, 12/12h',lt10:'35–50 mg/kg/dose, 24/24h'},
+ 'CEFACLOR': {normal:'40 mg/kg/dia, 8/8h','30-50':'40 mg/kg/dia, 8/8h','10-29':'40 mg/kg/dia, 8/8h',lt10:'20 mg/kg/dia, 8/8h'},
+ 'CEFALEXINA': {normal:'50–100 mg/kg/dia, 6/6h','30-50':'50–100 mg/kg/dia, 8/8h','10-29':'50–100 mg/kg/dia, 12/12h',lt10:'50–100 mg/kg/dia, 24/24h'},
+ 'CEFALOTINA': {normal:'80–160 mg/kg/dia, 6/6h','30-50':'80–160 mg/kg/dia, 6/6h','10-29':'80–160 mg/kg/dia, 6/6h',lt10:'80–160 mg/kg/dia, 6/6h'},
+ 'CEFAZOLINA': {normal:'50–100 mg/kg/dia, 8/8h','30-50':'50–100 mg/kg/dia, 8/8h','10-29':'25 mg/kg/dose, 12/12h',lt10:'25 mg/kg/dose, 24/24h'},
+ 'CEFADROXILA': {normal:'30 mg/kg/dia, 12/12h','30-50':'30 mg/kg/dia, 12/12h','10-29':'15 mg/kg/dia, 24/24h',lt10:'15 mg/kg/dia, 36/36h'},
+ 'CEFEPIME': {normal:'50 mg/kg/dose, 8–12h','30-50':'50 mg/kg/dose, 24/24h','10-29':'50 mg/kg/dose, 24/24h',lt10:'50 mg/kg/dose, 48/48h'},
+ 'CEFTAZIDIMA': {normal:'75–150 mg/kg/dia, 8/8h','30-50':'50 mg/kg/dose, 12/12h','10-29':'50 mg/kg/dose, 24/24h',lt10:'50 mg/kg/dose, 48/48h'},
+ 'CEFOTAXIMA': {normal:'150–200 mg/kg/dia, 8/8h','30-50':'35–70 mg/kg/dose, 8/8h','10-29':'35–70 mg/kg/dose, 12/12h',lt10:'35–70 mg/kg/dose, 24/24h'},
+ 'CEFTRIAXONA': {normal:'50–100 mg/kg/dia, 12–24h','30-50':'50–100 mg/kg/dia, 12–24h','10-29':'50–100 mg/kg/dia, 12–24h',lt10:'50–100 mg/kg/dia, 24/24h'},
+ 'CEFUROXIMA': {normal:'75–150 mg/kg/dia, 8/8h','30-50':'75–150 mg/kg/dia, 8/8h','10-29':'25–50 mg/kg/dose, 12/12h',lt10:'25–50 mg/kg/dose, 24/24h'},
+ 'CLARITROMICINA': {normal:'15 mg/kg/dia, 12/12h','30-50':'15 mg/kg/dia, 12/12h','10-29':'4 mg/kg/dose, 12/12h',lt10:'4 mg/kg/dose, 24/24h'},
+ 'CLINDAMICINA': {normal:'40 mg/kg/dia, 6/6h ou 8/8h','30-50':'40 mg/kg/dia, 6/6h ou 8/8h','10-29':'40 mg/kg/dia, 6/6h ou 8/8h',lt10:'40 mg/kg/dia, 6/6h ou 8/8h (sem ajuste)'},
+ 'CIPROFLOXACINO': {normal:'20–30 mg/kg/dia, 8/8h','30-50':'20–30 mg/kg/dia, 12/12h','10-29':'20–30 mg/kg/dia, 24/24h',lt10:'não recomendado'},
+ 'ERITROMICINA': {normal:'30–50 mg/kg/dia, 6–8h','30-50':'30–50 mg/kg/dia, 6–8h','10-29':'30–50 mg/kg/dia, 6–8h',lt10:'não recomendado'},
+ 'FLUCONAZOL': {normal:'12 mg/kg/dia, 1x/dia','30-50':'6 mg/kg/dia, 24/24h','10-29':'6 mg/kg/dia, 24/24h',lt10:'6 mg/kg/dia, 48/48h'},
+ 'GENTAMICINA': {normal:'2–2,5 mg/kg/dose, 8/8h','30-50':'2–2,5 mg/kg/dose, 12–18h','10-29':'2–2,5 mg/kg/dose, 18–24h',lt10:'2–2,5 mg/kg/dose, 48–72h'},
+ 'MEROPENEM': {normal:'60–120 mg/kg/dia, 8/8h','30-50':'20–40 mg/kg/dose, 12/12h','10-29':'10–20 mg/kg/dose, 12/12h',lt10:'10–20 mg/kg/dose, 24/24h'},
+ 'METRONIDAZOL': {normal:'15–30 mg/kg/dia, 6–8h','30-50':'15–30 mg/kg/dia, 6–8h','10-29':'15–30 mg/kg/dia, 6–8h',lt10:'4 mg/kg/dose, 6/6h'},
+ 'NITROFURANTOÍNA': {normal:'5–7 mg/kg/dia, 6/6h','30-50':'não recomendado','10-29':'não recomendado',lt10:'não recomendado'},
+ 'OXACILINA': {normal:'200 mg/kg/dia, 6/6h','30-50':'200 mg/kg/dia, 6/6h','10-29':'200 mg/kg/dia, 6/6h',lt10:'200 mg/kg/dia, 6/6h'},
+ 'PENICILINA G': {normal:'100.000–200.000 UI/kg/dia, 4–6h','30-50':'100.000–200.000 UI/kg/dia, 4–6h','10-29':'25.000–50.000 UI/kg/dose, 4–6h',lt10:'25.000–50.000 UI/kg/dose, 8–10h (limite 6.000.000 UI/dia em LRA grave)'},
+ 'PIPERACILINA + TAZOBACTAM': {normal:'300 mg/kg/dia, 6/6h ou 8/8h','30-50':'35–50 mg/kg/dose, 6/6h','10-29':'35–50 mg/kg/dose, 8/8h',lt10:'35–50 mg/kg/dose, 6/6h'},
+ 'PENICILINA BENZATINA': {normal:'600.000–1.200.000 UI/dia','30-50':'600.000–1.200.000 UI/dia','10-29':'600.000–1.200.000 UI/dia',lt10:'600.000–1.200.000 UI/dia'},
+ 'SULFAMETOXAZOL + TRIMETOPRIMA': {normal:'40 mg/kg/dia (SMX), 12/12h','30-50':'40 mg/kg/dia (SMX), 12/12h','10-29':'20 mg/kg/dia (SMX), 12/12h',lt10:'não recomendado'},
+ 'VANCOMICINA': {normal:'10 mg/kg/dose 6/6h ou 15 mg/kg/dose 8/8h','30-50':'10 mg/kg/dose, 12/12h','10-29':'10 mg/kg/dose, 18–24h',lt10:'10 mg/kg/dose conforme necessário, guiado por monitorização sérica'},
+};
+function classifyRenal(name){
+ const n=(name||'').toLowerCase();
+ const rules=[
+  [/clavulanato/,'AMOXICILINA + CLAVULANATO'],
+  [/amoxicilina/,'AMOXICILINA'],
+  [/ampicilina.*sulbactam|sulbactam.*ampicilina/,'AMPICILINA + SULBACTAM'],
+  [/ampicilina/,'AMPICILINA'],
+  [/amicacina/,'AMICACINA'],
+  [/gentamicina/,'GENTAMICINA'],
+  [/vancomicina/,'VANCOMICINA'],
+  [/meropenem/,'MEROPENEM'],
+  [/metronidazol/,'METRONIDAZOL'],
+  [/clindamicina/,'CLINDAMICINA'],
+  [/claritromicina/,'CLARITROMICINA'],
+  [/eritromicina/,'ERITROMICINA'],
+  [/ciprofloxacino/,'CIPROFLOXACINO'],
+  [/fluconazol/,'FLUCONAZOL'],
+  [/nitrofurantoína|nitrofurantoina/,'NITROFURANTOÍNA'],
+  [/cefotax/,'CEFOTAXIMA'],
+  [/ceftriax/,'CEFTRIAXONA'],
+  [/cefepime/,'CEFEPIME'],
+  [/ceftazidima/,'CEFTAZIDIMA'],
+  [/cefadroxila/,'CEFADROXILA'],
+  [/cefalotina/,'CEFALOTINA'],
+  [/cefazolina/,'CEFAZOLINA'],
+  [/cefalexina/,'CEFALEXINA'],
+  [/cefaclor/,'CEFACLOR'],
+  [/cefuroxima|axetilcefuroxima/,'CEFUROXIMA'],
+  [/oxacilina/,'OXACILINA'],
+  [/penicilina g benzatina/,'PENICILINA BENZATINA'],
+  [/penicilina cristalina/,'PENICILINA G'],
+  [/piperacilina/,'PIPERACILINA + TAZOBACTAM'],
+  [/sulfametoxazol/,'SULFAMETOXAZOL + TRIMETOPRIMA'],
+ ];
+ for(const [re,key] of rules){ if(re.test(n)) return key; }
+ return null;
+}
+function renalPanel(outHtml){
+ if(!yes('renal_on')) return '';
+ const tfg=computeTFG();
+ if(tfg===null) return `<div class="alert warn"><b>Ajuste renal habilitado:</b> informe creatinina sérica e altura/comprimento no topo para calcular o clearance estimado (Schwartz) e obter a sugestão de ajuste de dose.</div>`;
+ const bracket=tfgBracket(tfg);
+ let html=`<div class="alert ${bracket?'danger':'ok'}"><b>Função renal estimada (Schwartz):</b> ClCr ≈ ${round(tfg,1)} mL/min/1,73m² (k=${kFactor()}) — ${bracket?'ATENÇÃO: ajustar as doses abaixo conforme a tabela institucional de insuficiência renal.':'dentro da faixa normal — sem necessidade de ajuste pela tabela institucional.'}</div>`;
+ if(bracket){
+  const found=new Set(); const re=/data-renal="([^"]+)"/g; let m;
+  while((m=re.exec(outHtml))){found.add(m[1])}
+  if(found.size){
+   html+=`<div class="card" style="padding:12px;margin-top:8px;box-shadow:none"><h3 style="margin:0 0 8px;color:var(--navy)">Ajuste de dose sugerido — TFG ${bracket==='lt10'?'&lt; 10':bracket} mL/min/1,73m²</h3><table style="width:100%;border-collapse:collapse;font-size:13.5px">`;
+   found.forEach(k=>{
+    const row=RENAL_TABLE[k]; if(!row) return;
+    html+=`<tr style="border-bottom:1px solid #e6eaf0"><td style="padding:6px 6px 6px 0;font-weight:700;white-space:nowrap">${k}</td><td style="padding:6px 0">${row[bracket]}</td></tr>`;
+   });
+   html+=`</table><div class="muted">Fonte: HCA — tabela de ajuste de doses em insuficiência renal (ClCr estimado por Schwartz). Para Vancomicina e Amicacina/Gentamicina, reavaliar com base em nível sérico quando disponível. Considerar horário de diálise/hemodiálise se aplicável (não contemplado automaticamente aqui).</div></div>`;
+  }
+ }
+ return html;
+}
+
+function setPath(p){
+ document.querySelectorAll('.pathBtn').forEach(b=>b.classList.remove('selected'));
+ const btn=$('pathBtn_'+p); if(btn) btn.classList.add('selected');
+ document.querySelectorAll('.path-module').forEach(m=>m.classList.add('hidden'));
+ const mod=$(p+'Module'); if(mod) mod.classList.remove('hidden');
+ $('result').style.display='block'; $('out').innerHTML='<div class="alert info result-placeholder"><div><b>Quadro selecionado.</b><br>Preencha as opções e clique em “Gerar conduta”.</div></div>';
+ if(p==='pneumoNC' && typeof pncToggle==='function') pncToggle();
+ if(['meningite','oma','sinusite','itu'].includes(p)) onPatientChange();
+ if(mod) mod.scrollIntoView({behavior:'smooth',block:'start'});
+}
+
+/* ===================== CÁLCULO DE DOSE E VOLUME ===================== */
+function dayDose(mgkg,w,maxday=MAXBIG){return Math.min(mgkg*w,maxday)}
+function resolveConc(c){
+ if(c===undefined||c===null||c==='none') return null;
+ if(typeof c==='number') return c;
+ if(typeof c==='string' && c.startsWith('#')){const el=$(c.slice(1));const v=el?parseFloat(el.value):NaN;return Number.isFinite(v)?v:null}
+ return null;
+}
+function selectedText(id){const el=$(id);return el&&el.options?el.options[el.selectedIndex].text:''}
+function rangeText(lo,hi,d=0,suffix=''){return hi!==undefined&&Math.abs(hi-lo)>1e-9?`${round(lo,d)}–${round(hi,d)}${suffix}`:`${round(lo,d)}${suffix}`}
+function normName(name){return (name||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase()}
+function infusionLimit(name){
+ const n=normName(name);
+ if(n.includes('ampicilina + sulbactam')) return 30;
+ if(n.includes('ampicilina')) return 30;
+ if(n.includes('amicacina')) return 5;
+ if(n.includes('cefalotina')) return 10;
+ if(n.includes('cefepime')) return 40;
+ if(n.includes('ceftriax')) return 40;
+ if(n.includes('cefuroxima')) return 90;
+ if(n.includes('clindamicina')) return 18;
+ if(n.includes('gentamicina')) return 10;
+ if(n.includes('meropenem')) return 20;
+ if(n.includes('metronidazol')) return 5;
+ if(n.includes('oxacilina')) return 2;
+ if(n.includes('piperacilina')) return 40;
+ if(n.includes('vancomicina')) return 10;
+ if(n.includes('fluconazol')) return 2;
+ if(n.includes('ciprofloxacino')) return 2;
+ return null;
+}
+function isReadySolution(name){const n=normName(name);return n.includes('ciprofloxacino')||n.includes('metronidazol')||n.includes('fluconazol')}
+function volumeAtConc(perLo,perHi,c,label,name,route){
+ const hi=perHi===undefined?perLo:perHi;
+ const volLo=perLo/c, volHi=hi/c;
+ const verb=isReadySolution(name)?'Volume da solução':'Retirar da solução reconstituída';
+ let html=`<div class="mlline">${verb}: ≈ ${rangeText(volLo,volHi,1,' mL/dose')} (${label||c+' mg/mL'})</div>`;
+ const lim=route&&route.includes('EV')?infusionLimit(name):null;
+ if(lim){
+  const finalLo=perLo/lim,finalHi=hi/lim;
+  if(Math.abs(lim-c)>0.001 || !isReadySolution(name)) html+=`<div class="mlnote">Infusão EV: completar para volume final mínimo de ${rangeText(finalLo,finalHi,1,' mL/dose')} (concentração máxima ${lim} mg/mL, conforme RFOFOS 2026). O volume acima é de retirada/reconstituição, não necessariamente o volume final a infundir.</div>`;
+ }
+ return html;
+}
+function mlLineHtml(perLo,perHi,conc,unitLabel,name='',route=''){
+ if(conc==='none') return `<div class="mlnote">A apresentação líquida ou a concentração final não está padronizada nas fontes utilizadas. Confirme a formulação disponível antes de converter para mL.</div>`;
+ const n=normName(name);
+ if(n.includes('ceftriax') && route.includes('EV') && route.includes('IM')){
+  return volumeAtConc(perLo,perHi,100,'EV: 100 mg/mL após reconstituição',name,'EV')+
+         volumeAtConc(perLo,perHi,250,'IM: 250 mg/mL após reconstituição',name,'IM');
+ }
+ if(n.includes('metronidazol') && route.includes('EV') && route.includes('VO')){
+  return volumeAtConc(perLo,perHi,5,'EV: solução 5 mg/mL',name,'EV')+
+         volumeAtConc(perLo,perHi,25,'VO: 25 mg/mL de metronidazol ativo',name,'VO');
+ }
+ const c=resolveConc(conc);
+ if(c===null) return '';
+ let label=unitLabel;
+ if(typeof conc==='string'&&conc.startsWith('#')) label=selectedText(conc.slice(1));
+ return volumeAtConc(perLo,perHi,c,label,name,route);
+}
+function maxText(max,unit='mg/dia'){return max>=MAXBIG?'não especificada no HCA':`${max.toLocaleString('pt-BR')} ${unit}`}
+function drugDia(name,low,high,times,maxday,route,duration,note='',conc,unitLabel){
+ const w=W(),hiDose=high??low;
+ const dayLo=dayDose(low,w,maxday),dayHi=dayDose(hiDose,w,maxday);
+ const perLo=dayLo/times,perHi=dayHi/times,interval=24/times;
+ const ml=mlLineHtml(perLo,perHi,conc,unitLabel,name,route);
+ return rxBox(name,`${low===hiDose?low:low+'–'+hiDose} mg/kg/dia, de ${round(interval,0)}/${round(interval,0)}h • ${route} • ${duration}`,
+  `${rangeText(perLo,perHi,0,' mg/dose')} a cada ${round(interval,0)}h${ml}`,
+  `${note?note+' — ':''}Dose total: ${rangeText(dayLo,dayHi,0,' mg/dia')}. Dose máxima aplicada: ${maxText(maxday)}. Peso: ${w} kg.`);
+}
+function drugDiaMulti(name,low,high,timesList,maxday,route,duration,note='',conc,unitLabel){
+ const w=W(),hiDose=high??low;
+ const dayLo=dayDose(low,w,maxday),dayHi=dayDose(hiDose,w,maxday);
+ let calc='';
+ for(const times of timesList){
+  const perLo=dayLo/times,perHi=dayHi/times,interval=24/times;
+  calc+=`<div class="step"><b>Se ${round(interval,0)}/${round(interval,0)}h:</b> ${rangeText(perLo,perHi,0,' mg/dose')}${mlLineHtml(perLo,perHi,conc,unitLabel,name,route)}</div>`;
+ }
+ return rxBox(name,`${low===hiDose?low:low+'–'+hiDose} mg/kg/dia • ${route} • ${duration}`,calc,
+  `${note?note+' — ':''}Dose total: ${rangeText(dayLo,dayHi,0,' mg/dia')}. Máxima aplicada: ${maxText(maxday)}. Escolher um dos intervalos autorizados pelo protocolo. Peso: ${w} kg.`);
+}
+function drugPerDose(name,low,high,times,maxPerDose,route,duration,note='',conc,unitLabel){
+ const w=W(),hiDose=high??low;
+ const perLo=Math.min(low*w,maxPerDose),perHi=Math.min(hiDose*w,maxPerDose),interval=24/times;
+ const ml=mlLineHtml(perLo,perHi,conc,unitLabel,name,route);
+ return rxBox(name,`${low===hiDose?low:low+'–'+hiDose} mg/kg/dose, de ${round(interval,0)}/${round(interval,0)}h • ${route} • ${duration}`,
+  `${rangeText(perLo,perHi,0,' mg/dose')} a cada ${round(interval,0)}h${ml}`,
+  `${note?note+' — ':''}Máximo por dose: ${maxText(maxPerDose,'mg/dose')}. Peso: ${w} kg.`);
+}
+function drugPerDoseDailyMax(name,low,high,times,maxDay,route,duration,note='',conc,unitLabel){
+ const w=W(),hiDose=high??low;
+ const rawLo=low*w,rawHi=hiDose*w;
+ const perCap=maxDay/times;
+ const perLo=Math.min(rawLo,perCap),perHi=Math.min(rawHi,perCap),interval=24/times;
+ const ml=mlLineHtml(perLo,perHi,conc,unitLabel,name,route);
+ return rxBox(name,`${low===hiDose?low:low+'–'+hiDose} mg/kg/dose, de ${round(interval,0)}/${round(interval,0)}h • ${route} • ${duration}`,
+  `${rangeText(perLo,perHi,0,' mg/dose')} a cada ${round(interval,0)}h${ml}`,
+  `${note?note+' — ':''}O limite do HCA está expresso como ${maxDay.toLocaleString('pt-BR')} mg/dia; por isso o teto por administração foi ${round(perCap,0)} mg no esquema de ${times} doses/dia. Peso: ${w} kg.`);
+}
+function tmpSmxOralBox(title,tmpLow,tmpHigh,times,duration,note='',maxTmp=320){
+ const w=W(),hi=tmpHigh??tmpLow;
+ const tmpDayLo=Math.min(tmpLow*w,maxTmp),tmpDayHi=Math.min(hi*w,maxTmp);
+ const tmpPerLo=tmpDayLo/times,tmpPerHi=tmpDayHi/times;
+ const smxPerLo=tmpPerLo*5,smxPerHi=tmpPerHi*5;
+ const volLo=tmpPerLo/8,volHi=tmpPerHi/8;
+ return rxBox(title,`Dose calculada pelo componente trimetoprima: ${tmpLow===hi?tmpLow:tmpLow+'–'+hi} mg/kg/dia, de ${round(24/times,0)}/${round(24/times,0)}h • VO • ${duration}`,
+  `TMP ${rangeText(tmpPerLo,tmpPerHi,0,' mg/dose')} + SMX ${rangeText(smxPerLo,smxPerHi,0,' mg/dose')}<div class="mlline">≈ ${rangeText(volLo,volHi,1,' mL/dose')} (suspensão 200+40 mg/5 mL = TMP 8 mg/mL + SMX 40 mg/mL)</div>`,
+  `${note?note+' — ':''}Teto aplicado: 320 mg/dia de trimetoprima. A relação fixa da formulação é SMX:TMP = 5:1. Peso: ${w} kg.`);
+}
+function tmpSmxEVBox(title,tmpMgKgDay,timesList,duration,note=''){
+ const w=W(),tmpDay=Math.min(tmpMgKgDay*w,320),smxDay=tmpDay*5;
+ let calc='';
+ for(const times of timesList){
+  const tmp=tmpDay/times,smx=smxDay/times;
+  calc+=`<div class="step"><b>Se ${round(24/times,0)}/${round(24/times,0)}h:</b> TMP ${round(tmp,0)} mg + SMX ${round(smx,0)} mg/dose<div class="mlline">Retirar ≈ ${round(tmp/16,1)} mL/dose (solução reconstituída: TMP 16 mg/mL + SMX 80 mg/mL)</div><div class="mlnote">Diluir para concentração final de TMP ≤5 mg/mL: volume final mínimo ≈ ${round(tmp/5,1)} mL/dose.</div></div>`;
+ }
+ return rxBox(title,`TMP ${tmpMgKgDay} mg/kg/dia + SMX ${tmpMgKgDay*5} mg/kg/dia • EV • ${duration}`,calc,
+  `${note?note+' — ':''}Teto de TMP de 320 mg/dia aplicado a partir do RFOFOS. Peso: ${w} kg.`);
+}
+function penBenzatinaBox(w,label=''){
+ let lo,hi;
+ if(w<14){lo=hi=600000}else if(w<=27){lo=900000;hi=1200000}else{lo=hi=1200000}
+ const concEl=$('penBenzConc'),conc=concEl?parseFloat(concEl.value):NaN;
+ let ml='';
+ if(Number.isFinite(conc)&&conc>0){ml=`<div class="mlline">≈ ${rangeText(lo/conc,hi/conc,1,' mL IM')} (concentração final selecionada: ${conc.toLocaleString('pt-BR')} UI/mL)</div><div class="mlnote">A concentração de 300.000 UI/mL é uma regra prática do guia de Pronto Socorro 2026 para o frasco de 1.200.000 UI. Confirmar bula, diluente e volume final do produto local antes da aplicação.</div>`}
+ else ml=`<div class="mlnote">Volume em mL não calculado: a reconstituição da penicilina benzatina varia conforme produto. Confirme a bula/farmácia.</div>`;
+ return rxBox('Penicilina G Benzatina'+(label?` (${label})`:''),'Dose única IM conforme peso — protocolo HCA',`${rangeText(lo,hi,0,' UI — dose única')}${ml}`,
+  `Faixas HCA: <14 kg = 600.000 UI; 14–27 kg = 900.000–1.200.000 UI; ≥28 kg = 1.200.000 UI. Peso: ${w} kg.`);
+}
+function penCristalinaBox(w,lowK,highK,timesList,maxUIday,duration,note=''){
+ const hiK=highK??lowK,dayLo=Math.min(lowK*1000*w,maxUIday),dayHi=Math.min(hiK*1000*w,maxUIday);
+ let calc='';
+ for(const times of timesList){
+  const perLo=dayLo/times,perHi=dayHi/times,interval=24/times;
+  calc+=`<div class="step"><b>Se ${round(interval,0)}/${round(interval,0)}h:</b> ${rangeText(perLo,perHi,0,' UI/dose')}<div class="mlline">Retirar ≈ ${rangeText(perLo/500000,perHi/500000,2,' mL/dose')} (reconstituição 500.000 UI/mL)</div><div class="mlnote">Diluir para concentração final ≤60.000 UI/mL: volume final mínimo ${rangeText(perLo/60000,perHi/60000,1,' mL/dose')}.</div></div>`;
+ }
+ return rxBox('Penicilina Cristalina (G Potássica)',`${lowK===hiK?lowK:lowK+'–'+hiK} mil UI/kg/dia • EV • ${duration}`,calc,
+  `${note?note+' — ':''}Dose diária: ${rangeText(dayLo,dayHi,0,' UI/dia')}; teto ${maxUIday.toLocaleString('pt-BR')} UI/dia. Peso: ${w} kg.`);
+}
+function gentaDailyBox(low,high,duration,note=''){
+ return drugDia('Gentamicina',low,high,1,MAXBIG,'EV/IM',duration,note,'#gentaConc');
+}
+function ceftriaxMeningitisBox(duration='7–14 dias'){
+ const w=W(),load=Math.min(100*w,4000),day=Math.min(100*w,4000),times=day>2000?2:1,per=day/times;
+ return rxBox('Ceftriaxona',`Ataque 100 mg/kg; manutenção 100 mg/kg/dia • EV • ${duration}`,
+  `Ataque: ${round(load,0)} mg${mlLineHtml(load,load,100,'EV: 100 mg/mL','Ceftriaxona','EV')}<div class="step"><b>Manutenção:</b> ${round(per,0)} mg/dose, ${times===2?'12/12h':'24/24h'}${mlLineHtml(per,per,100,'EV: 100 mg/mL','Ceftriaxona','EV')}</div>`,
+  `Máximo de 4 g/dia. O HCA orienta dividir em 2 doses quando a dose diária ultrapassa 2 g. Peso: ${w} kg.`);
+}
+function pipTazoBandBox(duration){
+ const w=W(),m=ageMonths();
+ if(m<2) return `<div class="alert danger"><b>Piperacilina/tazobactam:</b> o quadro etário do HCA inicia em 2 meses. Não foi feita extrapolação automática para idade inferior.</div>`;
+ let mgkg,per;
+ if(w>=40){per=4000;mgkg=null}else if(m<9){mgkg=80;per=mgkg*w}else{mgkg=100;per=mgkg*w}
+ per=Math.min(per,4000);
+ return rxBox('Piperacilina + Tazobactam',`${mgkg?mgkg+' mg/kg/dose':'4 g/dose'}, de 6/6h • EV • ${duration}`,
+  `${round(per,0)} mg de piperacilina/dose a cada 6h${mlLineHtml(per,per,174,'174 mg/mL de piperacilina após reconstituição','Piperacilina + Tazobactam','EV')}`,
+  `Faixas HCA: 2–9 meses 80 mg/kg/dose; 9 meses a <40 kg 100 mg/kg/dose; ≥40 kg 4 g/dose. Máximo 16 g/dia de piperacilina. Peso: ${w} kg.`);
+}
+function finish(out){
+ out+=renalPanel(out);
+ $('out').innerHTML=out;
+ $('result').style.display='block';
+ const pane=document.querySelector('.right-pane'); if(pane) pane.scrollTo({top:0,behavior:'smooth'});
+}
+
+/* ===================== CELULITE ===================== */
+function calcCelulite(){
+ if(!checkPatient())return;
+ let out='';
+ if($('cel_local').value==='amb'){
+  out+=`<div class="alert info"><b>Tratamento ambulatorial:</b> opções do HCA por 7 dias. Escolher uma conforme perfil clínico, alergias, microbiologia e disponibilidade.</div>`;
+  out+=drugDia('Cefalexina',50,100,4,2000,'VO','7 dias','Opção de escolha',50,'250 mg/5 mL');
+  out+=drugDia('Amoxicilina + Clavulanato',30,50,2,4000,'VO','7 dias','Dose expressa pelo componente amoxicilina','#clavConc');
+  out+=drugDia('Cefadroxila',30,30,2,1000,'VO','7 dias','', '#cefadroxConc');
+  out+=tmpSmxOralBox('Sulfametoxazol + Trimetoprima',8,8,2,'7 dias','A tabela HCA imprime 40 mg/kg/dia e teto pelo componente TMP; a calculadora explicita a equivalência da formulação: SMX 40 + TMP 8 mg/kg/dia');
+ }else{
+  out+=`<div class="alert danger"><b>Tratamento hospitalar / risco de sepse:</b> avaliação de foco, culturas, necessidade de drenagem e monitorização são indispensáveis.</div>`;
+  out+=drugDia('Oxacilina',100,200,4,12000,'EV','10–14 dias','Opção HCA',100,'100 mg/mL após reconstituição');
+  out+=drugPerDoseDailyMax('Cefepime',50,50,2,4000,'EV','10 dias','Alternativa HCA; máximo institucional expresso como 4 g/dia','#cefepimeConc');
+  if(yes('cel_falha')) out+=drugDia('Clindamicina',30,40,3,2700,'VO','pelo menos 5 dias','Falha do tratamento ambulatorial / considerar MRSA', 'none');
+  if(yes('cel_mrsa')){
+   out+=drugDiaMulti('Vancomicina',40,60,[3,4],4000,'EV','conforme evolução','Associar ao cefepime; monitorar exposição/níveis quando disponível',50,'50 mg/mL após reconstituição');
+   out+=`<div class="alert warn"><b>MRSA:</b> o HCA orienta Vancomicina associada ao Cefepime. Não omitir a cobertura gram-negativa do esquema institucional.</div>`;
+  }
+ }
+ finish(out);
+}
+
+/* ===================== CELULITE PRÉ-SEPTAL ===================== */
+function calcCelulitePre(){
+ if(!checkPatient())return;
+ const comp=$('cp_tipo').value==='c',alerg=$('cp_alergia').value==='s';
+ let out='';
+ if(!alerg&&!comp){
+  out+=drugDia('Amoxicilina + Clavulanato',90,90,2,4000,'VO',isLt2y()?'10 dias':'5–7 dias','Não complicada; dose pelo componente amoxicilina','#clavConc');
+ }else if(!alerg&&comp){
+  out+=drugDia('Ampicilina + Sulbactam',150,150,4,8000,'EV','10 dias','Dose/teto expressos pelo componente ampicilina; solução total 250 mg/mL equivale a 166,7 mg/mL de ampicilina',166.7,'166,7 mg/mL de ampicilina');
+ }else if(alerg&&!comp){
+  out+=`<div class="alert warn"><b>Alergia à penicilina — opções listadas pelo HCA:</b> selecionar de acordo com o tipo de reação e tolerância a cefalosporinas. O protocolo não informa via/duração para a clindamicina nesta linha.</div>`;
+  out+=drugDia('Cefuroxima axetil',30,30,2,500,'VO','10 dias','',50,'250 mg/5 mL');
+  out+=drugDia('Ceftriaxona',50,50,1,2000,'IM/EV','1–3 dias','',100,'');
+  out+=drugDia('Clindamicina',20,30,3,2700,'via não especificada no HCA','duração não especificada','Confirmar via e duração antes de prescrever','none');
+  out+=drugDia('Azitromicina',10,10,1,500,'VO','5 dias','',40,'200 mg/5 mL');
+ }else{
+  out+=tmpSmxEVBox('Sulfametoxazol + Trimetoprima',8,[2,3,4],'10 dias','Opção do HCA para celulite pré-septal complicada em alérgico à penicilina');
+ }
+ finish(out);
+}
+
+/* ===================== CELULITE PÓS-SEPTAL ===================== */
+function calcCelulitePos(){
+ if(!checkPatient())return;
+ let out=`<div class="alert danger"><b>Emergência oftalmológica/hospitalar:</b> avaliação por Oftalmologia/Imagem e investigação de complicações intracranianas.</div>`;
+ out+=`<div class="alert info"><b>Esquema HCA:</b> Ceftriaxona <u>ou</u> Cefotaxima, associada a Oxacilina <u>ou</u> Clindamicina.</div>`;
+ out+=drugDiaMulti('Ceftriaxona',50,50,[1,2],2000,'EV','2–3 semanas','Escolher uma das cefalosporinas',100,'100 mg/mL após reconstituição');
+ out+=drugDia('Cefotaxima',150,200,3,6000,'EV','2–3 semanas','Alternativa à ceftriaxona',100,'100 mg/mL após reconstituição');
+ out+=drugDia('Oxacilina',100,200,4,12000,'EV','2–3 semanas','Associar a uma cefalosporina',100,'100 mg/mL após reconstituição');
+ out+=drugDiaMulti('Clindamicina',40,40,[3,4],1800,'EV','2–3 semanas','Alternativa à oxacilina',150,'150 mg/mL');
+ if(yes('cpo_intra')) out+=drugDia('Metronidazol',30,30,3,4000,'EV/VO','conforme evolução','Associar se houver envolvimento intracraniano',5,'');
+ if(yes('cpo_mrsa')) out+=drugDiaMulti('Vancomicina',40,60,[3,4],4000,'EV','conforme evolução','Acrescentar se suspeita de MRSA',50,'50 mg/mL após reconstituição');
+ finish(out);
+}
+
+/* ===================== ERISIPELA ===================== */
+function calcErisipela(){
+ if(!checkPatient())return;
+ const w=W(); let out='';
+ if(yes('eri_sist')){
+  out+=`<div class="alert danger"><b>Sintomas sistêmicos:</b> o HCA favorece tratamento parenteral e avaliação de sepse.</div>`;
+  out+=penCristalinaBox(w,200,200,[4],16000000,'7 dias');
+  out+=drugDiaMulti('Ceftriaxona',50,75,[1,2],2000,'EV/IM','7 dias','Alternativa parenteral',100,'');
+ }else{
+  out+=penBenzatinaBox(w,'opção de escolha');
+  out+=drugDia('Azitromicina',10,10,1,500,'VO','5 dias','',40,'200 mg/5 mL');
+  out+=drugDia('Cefalexina',50,100,4,2000,'VO','7 dias','',50,'250 mg/5 mL');
+  out+=drugDia('Amoxicilina + Clavulanato',30,50,2,4000,'VO','7 dias','Dose pelo componente amoxicilina','#clavConc');
+  out+=drugDia('Cefadroxila',30,30,2,1000,'VO','7 dias','','#cefadroxConc');
+ }
+ finish(out);
+}
+
+/* ===================== FARINGOAMIGDALITE ===================== */
+function calcFaringo(){
+ if(!checkPatient())return;
+ let out=`<div class="alert info"><b>Antes do antibiótico:</b> confirmar probabilidade/diagnóstico de faringoamigdalite estreptocócica conforme avaliação clínica e teste quando disponível.</div>`;
+ if(yes('far_alergia')){
+  out+=drugDia('Azitromicina',10,10,1,500,'VO','5 dias','Alergia à penicilina',40,'200 mg/5 mL');
+ }else{
+  out+=penBenzatinaBox(W(),'opção de escolha');
+  out+=drugDiaMulti('Amoxicilina',50,50,[2,3],4000,'VO','10 dias','Alternativa oral; o guia de PS confirma, na suspensão 250 mg/5 mL, regra prática de 1 mL/kg/dia, dividida em 2 doses','#amoxConc');
+ }
+ finish(out);
+}
+
+/* ===================== IMPETIGO ===================== */
+function calcImpetigo(){
+ if(!checkPatient())return;
+ let out='';
+ if($('imp_tipo').value==='topico'){
+  out+=rxBox('Mupirocina 2%','Aplicar camada fina 3x/dia • tópico • 7 dias','Tratamento tópico','Opção HCA para impetigo localizado.');
+  out+=rxBox('Retapamulina 1%','Aplicar 2x/dia • tópico • 5 dias','Alternativa tópica','Confirmar disponibilidade.');
+  finish(out);return;
+ }
+ if($('imp_local').value==='amb'){
+  out+=`<div class="alert info"><b>Impetigo sistêmico — ambulatorial:</b> escolher uma opção. Drenar coleções quando indicado.</div>`;
+  if(!yes('imp_alerpen')) out+=penBenzatinaBox(W(),'opção sistêmica');
+  out+=drugDia('Cefalexina',50,100,4,2000,'VO','7 dias','',50,'250 mg/5 mL');
+  if(!yes('imp_aleramox')) out+=drugDia('Amoxicilina + Clavulanato',30,50,2,4000,'VO','7 dias','Dose pelo componente amoxicilina','#clavConc');
+  out+=tmpSmxOralBox('Sulfametoxazol + Trimetoprima',8,8,2,'7 dias','Conversão explícita para TMP 8 + SMX 40 mg/kg/dia');
+  out+=drugDia('Azitromicina',10,10,1,500,'VO','5 dias','',40,'200 mg/5 mL');
+  out+=drugDia('Claritromicina',15,15,2,1000,'VO','7 dias','Apresentação líquida não padronizada no RFOFOS','none');
+ }else{
+  out+=`<div class="alert danger"><b>Hospitalar:</b> considerar culturas, extensão profunda, sepse e necessidade de drenagem.</div>`;
+  out+=drugDia('Cefalotina',80,160,4,12000,'EV','7 dias','',100,'100 mg/mL após reconstituição');
+  out+=drugDiaMulti('Clindamicina',20,40,[3,4],1800,'EV','7 dias','',150,'150 mg/mL');
+  out+=drugDia('Oxacilina',100,200,4,12000,'EV','7 dias','',100,'100 mg/mL após reconstituição');
+  if(yes('imp_sist_sinais')) out+=drugDiaMulti('Ceftriaxona',50,75,[1,2],2000,'EV/IM','7 dias','Considerar se sinais sistêmicos/lesões numerosas ou profundas',100,'');
+  if(yes('imp_mrsa')) out+=`<div class="alert warn"><b>Suspeita de MRSA:</b> selecionar cobertura conforme epidemiologia/cultura; a normatização HCA destaca a clindamicina entre as opções desta seção.</div>`;
+ }
+ finish(out);
+}
+
+/* ===================== ITU ===================== */
+function calcITU(){
+ if(!checkPatient())return;
+ let out='';
+ if($('itu_tipo').value==='afebril'){
+  out+=`<div class="alert info"><b>ITU afebril:</b> coletar EAS/urocultura antes do antibiótico quando possível e ajustar ao antibiograma.</div>`;
+  out+=drugDia('Nitrofurantoína',5,7,4,400,'VO','10 dias','Não usar em suspeita de pielonefrite; apresentação líquida não padronizada','none');
+  out+=drugDia('Cefalexina',50,100,4,2000,'VO','10 dias','',50,'250 mg/5 mL');
+  out+=tmpSmxOralBox('Sulfametoxazol + Trimetoprima',8,12,2,'10 dias','Dose do HCA expressa pelo componente trimetoprima');
+  out+=drugDia('Amoxicilina + Clavulanato',20,40,3,4000,'VO','10 dias','Dose pelo componente amoxicilina','#clavConc');
+ }else{
+  const parenteral=isLt2m()||yes('itu_urosepse')||yes('itu_imuno')||yes('itu_vomito')||yes('itu_segmento')||yes('itu_falha');
+  if(!parenteral){
+   out+=`<div class="alert info"><b>ITU febril, tratamento oral possível:</b> manter reavaliação precoce e ajustar após urocultura.</div>`;
+   out+=drugDia('Cefuroxima axetil',30,30,2,500,'VO','10 dias','O teto de 500 mg/dia consta na coluna de dose máxima do HCA e é mantido; ele diverge das faixas gerais do RFOFOS, portanto confirmar validação institucional',50,'250 mg/5 mL');
+   out+=drugDia('Cefaclor',40,40,3,1000,'VO','10 dias','',50,'250 mg/5 mL');
+   out+=drugDia('Amoxicilina + Clavulanato',20,40,3,4000,'VO','10 dias','Dose pelo componente amoxicilina','#clavConc');
+  }else{
+   out+=`<div class="alert danger"><b>ITU febril com critério de tratamento parenteral/internação:</b> idade &lt;2 meses ou critério clínico selecionado. Colher culturas antes da primeira dose quando não atrasar o cuidado.</div>`;
+   out+=drugDia('Cefuroxima',150,150,3,9000,'EV','10–14 dias','',125,'125 mg/mL após reconstituição');
+   out+=gentaDailyBox(5,7.5,'10–14 dias','Monitorar função renal/níveis quando disponível');
+   out+=drugDia('Amicacina',15,15,1,1500,'EV/IM','10–14 dias','Monitorar função renal/níveis','#amicaConc');
+   out+=drugDia('Cefotaxima',150,200,3,6000,'EV','10–14 dias','',100,'100 mg/mL após reconstituição');
+   out+=drugDiaMulti('Piperacilina + Tazobactam',300,300,[3,4],16000,'EV','10–14 dias','Dose pelo componente piperacilina',174,'174 mg/mL de piperacilina');
+  }
+ }
+ finish(out);
+}
+
+/* ===================== DIARREIA BACTERIANA ===================== */
+function calcDiarreia(){
+ if(!checkPatient())return;
+ let out=`<div class="alert info"><b>Antibiótico não é rotineiro em toda diarreia:</b> usar apenas quando houver indicação etiológica/clínica. Priorizar hidratação e coleta de exames quando indicada.</div>`;
+ const w=W();
+ const d1=Math.min(12*w,500),d24=Math.min(6*w,250);
+ out+=rxBox('Azitromicina','12 mg/kg no 1º dia; 6 mg/kg/dia do 2º ao 4º dia • VO • 3–5 dias',
+  `Dia 1: ${round(d1,0)} mg (${round(d1/40,1)} mL) • Dias 2–4: ${round(d24,0)} mg/dia (${round(d24/40,1)} mL/dia)`,
+  'Suspensão 200 mg/5 mL = 40 mg/mL. Máximos HCA: 500 mg no 1º dia e 250 mg nos dias seguintes.');
+ out+=drugDiaMulti('Ceftriaxona',50,50,[1,2],1500,'EV/IM','3–5 dias','Opção parenteral',100,'');
+ if(yes('dia_semalt')) out+=drugDia('Ciprofloxacino',20,20,2,800,'EV','3–5 dias','Usar em menores de 18 anos apenas se não houver alternativa segura e eficaz',2,'solução 2 mg/mL');
+ if(yes('dia_sist')) out+=drugDiaMulti('Ceftriaxona',50,75,[1,2],2000,'EV/IM','7 dias','Priorizar em sintomas sistêmicos',100,'');
+ finish(out);
+}
+
+/* ===================== MENINGITE ===================== */
+function calcMeningite(){
+ if(!checkPatient())return;
+ const fx=$('men_faixa').value,w=W();
+ let out=`<div class="alert danger"><b>Meningite bacteriana suspeita:</b> emergência. Colher culturas sem atrasar antibiótico, avaliar dexametasona conforme contexto e implementar isolamento quando indicado.</div>`;
+ if(fx==='rn'){
+  out+=`<div class="alert info"><b>Esquema:</b> Cefotaxima + Ampicilina; considerar Gentamicina.</div>`;
+  out+=drugDiaMulti('Cefotaxima',200,300,[4,6],6000,'EV','conforme etiologia/evolução','O texto da linha do HCA cita máximo 12 g/dia, mas a coluna de dose máxima indica 6 g/dia; foi aplicado o teto conservador de 6 g/dia. RFOFOS admite até 12 g/dia — confirmar intenção institucional',100,'100 mg/mL');
+  out+=drugDia('Ampicilina',300,400,4,12000,'EV','conforme etiologia/evolução','','#ampConc');
+  out+=gentaDailyBox(5,5,'conforme evolução','Considerar associação');
+ }else if(fx==='1a3'){
+  out+=`<div class="alert info"><b>Esquema:</b> Cefotaxima + Ampicilina; considerar Gentamicina e Vancomicina.</div>`;
+  out+=drugDiaMulti('Cefotaxima',200,300,[4,6],6000,'EV','conforme etiologia/evolução','Conflito de teto HCA/RFOFOS: aplicado 6 g/dia de forma conservadora',100,'100 mg/mL');
+  out+=drugDia('Ampicilina',300,400,4,12000,'EV','conforme etiologia/evolução','','#ampConc');
+  out+=gentaDailyBox(5,5,'conforme evolução','Considerar associação');
+  out+=drugDia('Vancomicina',60,60,4,4000,'EV','conforme evolução','Considerar em >1 mês com suspeita de pneumococo resistente',50,'50 mg/mL');
+ }else if(fx==='3a5'){
+  if(yes('men_meningo')) out+=`<div class="alert warn"><b>Sepse meningocócica sugestiva:</b> o HCA permite monoterapia com Ceftriaxona nesta faixa.</div>`;
+  out+=ceftriaxMeningitisBox('conforme etiologia/evolução');
+  if(!yes('men_meningo')){
+   out+=drugDiaMulti('Cefotaxima',200,300,[4,6],6000,'EV','conforme etiologia/evolução','Alternativa à ceftriaxona; teto conservador de 6 g/dia pela coluna HCA',100,'100 mg/mL');
+   out+=drugDia('Vancomicina',60,60,4,4000,'EV','conforme evolução','Considerar em suspeita de pneumococo resistente',50,'50 mg/mL');
+  }
+ }else{
+  out+=`<div class="alert info"><b>Esquema HCA &gt;5 anos:</b> Penicilina cristalina ou Ceftriaxona; acrescentar Vancomicina quando houver suspeita de pneumococo resistente.</div>`;
+  out+=penCristalinaBox(w,300,400,[4,6],24000000,'conforme etiologia/evolução');
+  out+=ceftriaxMeningitisBox('conforme etiologia/evolução');
+  out+=drugDia('Vancomicina',60,60,4,4000,'EV','conforme evolução','Considerar conforme risco de resistência',50,'50 mg/mL');
+ }
+ finish(out);
+}
+
+/* ===================== PNEUMONIA NÃO COMPLICADA ===================== */
+function pncToggle(){
+ const hosp=$('pnc_local').value==='hosp';
+ toggleShow('pnc_amb_wrap',!hosp); toggleShow('pnc_hosp_wrap',hosp);
+ filterPncCondOptions(); pncCondChanged();
+ const fx=faixaEtariaLabel(); if($('pnc_faixaTxt')) $('pnc_faixaTxt').textContent=fx?fx.t:'informe a idade';
+ if($('pnc_atipica_wrap')) $('pnc_atipica_wrap').style.display=isGt5y()?'flex':'none';
+ if(!isGt5y()&&$('pnc_atipica')) $('pnc_atipica').checked=false;
+}
+function filterPncCondOptions(){
+ if(!$('pnc_cond'))return;
+ const m=ageMonths(); let first=null;
+ [...$('pnc_cond').options].forEach(o=>{
+  const min=parseFloat(o.dataset.min||0),max=parseFloat(o.dataset.max||9999);
+  let show=Number.isFinite(m)&&m>=min&&m<=max;
+  if(m>2&&m<3&&o.value==='rn2m') show=true; // lacuna textual do HCA: exibir esquema neonatal com alerta.
+  o.hidden=!show; o.disabled=!show; if(show&&!first)first=o;
+ });
+ if($('pnc_cond').selectedOptions[0]?.disabled&&first) $('pnc_cond').value=first.value;
+}
+function pncCondChanged(){
+ if(!$('pnc_cond'))return;
+ toggleShow('pnc_conjuntivite_wrap',$('pnc_cond').value==='rn2m');
+}
+function calcPneumoNC(){
+ if(!checkPatient())return;
+ let out='';
+ if($('pnc_local').value==='amb'){
+  if(isGt5y()&&yes('pnc_atipica')){
+   out+=drugDia('Azitromicina',10,10,1,500,'VO','5 dias','Pneumonia atípica',40,'200 mg/5 mL');
+   out+=drugDia('Eritromicina',40,40,4,2000,'VO','7–10 dias','Alternativa; apresentação líquida não padronizada','none');
+   out+=drugDia('Claritromicina',15,15,2,1000,'VO','7–10 dias','Alternativa; apresentação líquida não padronizada','none');
+  }else if(yes('pnc_alergia')){
+   out+=drugDia('Cefuroxima axetil',30,50,2,500,'VO','7–10 dias','Verificar tipo de alergia; teto institucional de 500 mg/dia',50,'250 mg/5 mL');
+  }else{
+   out+=drugDia('Amoxicilina',isGt5y()?90:50,isGt5y()?90:90,4,4000,'VO','7–10 dias','Primeira escolha HCA','#amoxConc');
+  }
+ }else{
+  const c=$('pnc_cond').value;
+  if(ageMonths()>2&&ageMonths()<3) out+=`<div class="alert warn"><b>Faixa 2–3 meses:</b> a redação do HCA usa “RN a 2 meses” e “&gt;3 meses”, deixando uma lacuna. Foi exibido o esquema neonatal como apoio, mas a escolha deve ser confirmada pelo pediatra responsável.</div>`;
+  if(c==='rn2m'){
+   out+=drugDia('Ampicilina',200,200,4,12000,'EV','7–10 dias','Associar gentamicina','#ampConc');
+   out+=gentaDailyBox(5,7.5,'7–10 dias','Associar à ampicilina');
+   if(yes('pnc_conjuntivite')) out+=drugDia('Eritromicina',40,40,4,2000,'via conforme apresentação','7–10 dias','Conjuntivite associada; confirmar apresentação/rota','none');
+  }else if(c==='gt3m'){
+   out+=drugDia('Ampicilina',200,200,4,12000,'EV','7–10 dias','Opção','#ampConc');
+   out+=penCristalinaBox(W(),200,200,[4],16000000,'7–10 dias','Alternativa à ampicilina');
+  }else if(c==='grave'){
+   out+=drugDia('Ceftriaxona',100,100,2,2000,'EV/IM','7 dias','Grave e séptico',100,'');
+   out+=drugDia('Azitromicina',10,10,1,500,'VO/EV','5 dias','Considerar conforme suspeita de atípico; confirmar apresentação EV/VO',40,'200 mg/5 mL (conversão VO)');
+  }else if(c==='usoatb'){
+   out+=drugDia('Ampicilina + Sulbactam',200,200,4,8000,'EV','7–10 dias','Dose pelo componente ampicilina',166.7,'166,7 mg/mL de ampicilina');
+  }else if(c==='semimun'){
+   out+=drugDia('Ceftriaxona',100,100,2,2000,'EV/IM','7–10 dias','Imunização incompleta contra Hib',100,'');
+  }else if(c==='aspirativa'){
+   out+=drugDia('Ampicilina + Sulbactam',200,200,4,8000,'EV','7 dias','Opção',166.7,'166,7 mg/mL de ampicilina');
+   out+=drugDia('Ceftriaxona',100,100,2,2000,'EV','7 dias','Alternativa associada a cobertura anaeróbia',100,'100 mg/mL');
+   out+=drugDiaMulti('Metronidazol',25,40,[3,4],4000,'EV/VO','7 dias','Associar à ceftriaxona',5,'');
+   out+=drugDiaMulti('Clindamicina',40,40,[3,4],1800,'EV','7 dias','Alternativa de cobertura anaeróbia',150,'150 mg/mL');
+  }else if(c==='atipicos'){
+   out+=drugDia('Azitromicina',10,10,1,500,'VO/EV','5 dias','',40,'200 mg/5 mL (conversão VO)');
+  }else if(c==='imunossup'){
+   out+=drugPerDoseDailyMax('Cefepime',50,50,3,2000,'EV','7–10 dias','O HCA informa máximo 2 g/dia, enquanto o RFOFOS lista até 2 g/dose; foi preservado o teto institucional diário','#cefepimeConc');
+  }
+ }
+ finish(out);
+}
+
+/* ===================== PNEUMONIA COMPLICADA ===================== */
+function calcPneumoComp(){
+ if(!checkPatient())return;
+ const c=$('pc_cond').value; let out=`<div class="alert danger"><b>Pneumonia complicada:</b> manejo hospitalar, imagem, culturas, avaliação de drenagem e equipe especializada conforme o quadro.</div>`;
+ if(c==='derrame'){
+  out+=drugDia('Ampicilina',200,200,4,12000,'EV','conforme evolução','Derrame pleural','#ampConc');
+ }else if(c==='derrame_semmelhora'){
+  out+=drugDia('Ceftriaxona',100,100,2,2000,'EV','conforme evolução','Escolher uma cefalosporina',100,'100 mg/mL');
+  out+=drugDia('Cefepime',150,150,3,2000,'EV','conforme evolução','Alternativa; teto HCA 2 g/dia','#cefepimeConc');
+  out+=drugDiaMulti('Cefotaxima',150,200,[3,4],6000,'EV','conforme evolução','Alternativa',100,'100 mg/mL');
+  out+=drugPerDose('Vancomicina',10,10,4,1000,'EV','conforme evolução','Associar; teto diário institucional 4 g',50,'50 mg/mL');
+ }else if(c==='lt2a'||c==='porta'){
+  out+=drugDia('Oxacilina',150,200,4,12000,'EV','conforme evolução','Associar ao esquema para derrame sem melhora',100,'100 mg/mL');
+ }else if(c==='abscesso'){
+  out+=drugDiaMulti('Cefotaxima',150,200,[3,4],6000,'EV','conforme evolução','Associar a uma opção anaeróbia',100,'100 mg/mL');
+  out+=drugDiaMulti('Clindamicina',40,40,[3,4],1000,'EV','conforme evolução','Opção anaeróbia; teto HCA 1 g/dia',150,'150 mg/mL');
+  out+=drugDiaMulti('Metronidazol',25,40,[3,4],1500,'EV/VO','conforme evolução','Alternativa à clindamicina',5,'');
+ }else if(c==='imunossup'||c==='hiv'||c==='cateter'){
+  const dur=c==='cateter'?'7 dias':'7–10 dias';
+  out+=drugDia('Ceftriaxona',100,100,2,2000,'EV',dur,'',100,'100 mg/mL');
+  out+=drugPerDose('Vancomicina',10,10,4,1000,'EV',dur,'Associar; monitorar níveis',50,'50 mg/mL');
+  if(c==='imunossup') out+=drugDia('Fluconazol',12,12,1,400,'EV',dur,'Considerar conforme risco fúngico',2,'solução 2 mg/mL');
+ }else if(c==='varicela'){
+  out+=drugDia('Ampicilina',200,200,4,12000,'EV','conforme evolução','','#ampConc');
+  out+=drugDia('Oxacilina',150,200,4,12000,'EV','conforme evolução','Associar',100,'100 mg/mL');
+ }
+ finish(out);
+}
+
+/* ===================== PNEUMONIA NOSOCOMIAL ===================== */
+function calcPneumoNoso(){
+ if(!checkPatient())return;
+ const c=$('pn_cond').value; let out=`<div class="alert danger"><b>Pneumonia nosocomial/PAV:</b> colher culturas, considerar antibiograma institucional, exposição prévia e colonização por MDR.</div>`;
+ if(c==='naovm'||c==='pav_lt15'){
+  out+=drugPerDoseDailyMax('Cefepime',50,50,3,2000,'EV','conforme evolução','Opção HCA; teto diário institucional preservado','#cefepimeConc');
+  out+=drugDia('Amicacina',15,30,1,1500,'EV/IM','conforme evolução','Alternativa associada à oxacilina; monitorar níveis','#amicaConc');
+  out+=drugDia('Oxacilina',150,200,4,12000,'EV','conforme evolução','Associar à amicacina quando escolhido esse braço',100,'100 mg/mL');
+ }else if(c==='pav_15a30'){
+  out+=drugPerDoseDailyMax('Cefepime',50,50,3,2000,'EV','conforme evolução','Uma opção; teto HCA 2 g/dia','#cefepimeConc');
+  out+=pipTazoBandBox('conforme evolução');
+  out+=drugDia('Amicacina',15,30,1,1500,'EV/IM','conforme evolução','Considerar associação; monitorar níveis','#amicaConc');
+  out+=gentaDailyBox(5,5,'conforme evolução','Alternativa aminoglicosídea; monitorar níveis');
+ }else{
+  out+=drugPerDoseDailyMax('Meropenem',20,40,3,3000,'EV','conforme evolução','Faixa do HCA para PAV ≥30 dias',50,'50 mg/mL após reconstituição');
+ }
+ if(yes('pn_grave')) out+=drugDiaMulti('Vancomicina',40,60,[3,4],2000,'EV','conforme evolução','Considerar em pneumonia grave com risco de MRSA; o HCA usa teto de 2 g/dia nesta seção',50,'50 mg/mL');
+ finish(out);
+}
+
+/* ===================== OMA ===================== */
+function calcOMA(){
+ if(!checkPatient())return;
+ let out='';
+ if(yes('oma_noPO')){
+  out+=drugPerDose('Ceftriaxona',50,50,1,1000,'IM/EV','pelo menos 3 dias','Não tolera VO',100,'');
+  finish(out);return;
+ }
+ if(yes('oma_aler')){
+  out+=drugDia('Claritromicina',15,15,2,1000,'VO','10 dias','Alergia à amoxicilina; apresentação líquida não padronizada no RFOFOS','none');
+  finish(out);return;
+ }
+ const resistencia=yes('oma_recorr')||yes('oma_atb30')||yes('oma_falha');
+ if(resistencia){
+  out+=drugDia('Amoxicilina + Clavulanato',80,90,2,4000,'VO','10 dias','OMA recorrente, uso recente de ATB ou falha em 48–72h; dose pelo componente amoxicilina','#clavConc');
+ }else if(yes('oma_conj')){
+  out+=drugDia('Amoxicilina + Clavulanato',40,60,2,4000,'VO','10 dias','Conjuntivite purulenta bilateral; dose habitual com clavulanato','#clavConc');
+ }else if(isLt2y()&&yes('oma_creche')){
+  out+=drugDia('Amoxicilina',70,90,2,4000,'VO','10 dias','<2 anos e frequenta creche — dose dobrada','#amoxConc');
+ }else{
+  out+=drugDiaMulti('Amoxicilina',40,50,[2,3],4000,'VO','10 dias','Dose habitual','#amoxConc');
+ }
+ out+=`<div class="alert info"><b>Lógica atualizada:</b> conjuntivite purulenta isolada direciona para amoxicilina-clavulanato em dose habitual; a dose alta com clavulanato fica reservada a recorrência, antibiótico nos últimos 30 dias ou falha terapêutica.</div>`;
+ finish(out);
+}
+
+/* ===================== SINUSITE ===================== */
+function calcSinusite(){
+ if(!checkPatient())return;
+ let out='';
+ if(yes('sin_noPO')){
+  out+=drugDia('Ceftriaxona',50,50,1,2000,'IM/EV','7–10 dias','Não tolera VO',100,'');
+  finish(out);return;
+ }
+ const altoRisco=yes('sin_atb30')||yes('sin_severo');
+ if(altoRisco){
+  out+=drugDia('Amoxicilina + Clavulanato',80,90,2,4000,'VO','10–14 dias','Quadro severo ou uso recente de antibiótico; dose pelo componente amoxicilina','#clavConc');
+ }else if(isLt2y()&&yes('sin_creche')){
+  out+=drugDia('Amoxicilina',80,90,2,4000,'VO','10–14 dias','<2 anos + creche/resistência comunitária — dose dobrada','#amoxConc');
+ }else{
+  out+=drugDia('Amoxicilina',50,50,2,4000,'VO','7–10 dias','Dose habitual','#amoxConc');
+  if(Math.abs(ageMonths()-24)<0.01) out+=`<div class="alert warn"><b>Idade exatamente 24 meses:</b> o HCA escreve “&gt;2 anos” para a dose habitual. A calculadora exibiu o esquema habitual, mas esse limiar textual deve ser confirmado localmente.</div>`;
+ }
+ out+=`<div class="alert info"><b>Critérios diagnósticos:</b> confirmar quadro bacteriano antes de tratar. O guia de Pronto Socorro 2026 usa como exemplos sintomas persistentes &gt;10 dias, febre ≥39 °C com secreção purulenta por &gt;3 dias ou piora após melhora inicial.</div>`;
+ finish(out);
+}
+
+onPatientChange();
+
+</script>
+</body>
+</html>
