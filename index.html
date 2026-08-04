@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
@@ -48,7 +49,6 @@ button{width:100%;padding:14px;border:0;border-radius:10px;background:var(--navy
 <div><label>Peso (kg)</label><input id="weight" type="number" min="0.5" step="0.1" placeholder="Ex.: 12,5" oninput="onPatientChange()"></div>
 <div><label>Sexo</label><select id="sex" onchange="onPatientChange()"><option value="f">Feminino</option><option value="m">Masculino</option></select></div>
 </div>
-<div id="ageAutoInfo" class="alert info" style="margin-top:12px;display:none"></div>
 <div class="checks" style="margin-top:12px">
 <label class="check"><input type="checkbox" id="global_atb30" onchange="onPatientChange()"> Uso de antibiótico nos últimos 30 dias / falha terapêutica recente <span style="font-weight:400;color:var(--gray)">(marca automaticamente os critérios equivalentes nos módulos de OMA, sinusite e celulite)</span></label>
 <label class="check"><input type="checkbox" id="renal_on" onchange="onPatientChange()"> Considerar ajuste de dose para insuficiência renal</label>
@@ -77,8 +77,6 @@ button{width:100%;padding:14px;border:0;border-radius:10px;background:var(--navy
 <div><label>Amicacina (ampola)</label><select id="amicaConc"><option value="50" selected>50 mg/mL</option><option value="250">250 mg/mL</option></select></div>
 <div><label>Penicilina benzatina — concentração final</label><select id="penBenzConc"><option value="300000" selected>300.000 UI/mL (regra prática PS 2026)</option><option value="">Não calcular mL / conferir bula</option></select></div>
 </div>
-<div class="alert warn" style="margin-top:12px"><b>Leitura dos volumes parenterais:</b> o primeiro valor em mL indica quanto retirar da ampola/frasco após reconstituição. Quando houver limite de concentração para infusão, o resultado também mostra o <b>volume final mínimo</b>; não administrar automaticamente o volume de retirada como volume final EV.</div>
-<div class="alert info">Concentrações fixas aplicadas automaticamente incluem: Cefalexina 50 mg/mL, Azitromicina 40 mg/mL, Cefuroxima axetil 50 mg/mL, Cefaclor 50 mg/mL, SMX+TMP 40+8 mg/mL VO, Ceftriaxona 100 mg/mL EV e 250 mg/mL IM, Oxacilina 100 mg/mL, Vancomicina 50 mg/mL, entre outras. A Ampicilina+Sulbactam reconstituída a 250 mg/mL de fármaco total corresponde a aproximadamente <b>166,7 mg/mL do componente ampicilina</b>, usado no cálculo das doses expressas em ampicilina.</div>
 </div>
 
 <div class="card">
@@ -182,8 +180,17 @@ button{width:100%;padding:14px;border:0;border-radius:10px;background:var(--navy
 <!-- ================= OMA ================= -->
 <div id="omaModule" class="path-module hidden">
 <div class="card"><h2>Otite Média Aguda</h2>
-<div class="alert info" id="oma_idadeTxt" style="margin-bottom:10px">Idade considerada: informe no topo.</div>
-<div class="checks">
+<div class="grid">
+<div><label>Confirmação diagnóstica</label><select id="oma_diag">
+<option value="">Selecione</option>
+<option value="confirmada">Abaulamento, otorreia ou critérios otoscópicos compatíveis</option>
+<option value="hiperemia">Apenas hiperemia, sem abaulamento/otorreia</option>
+</select></div>
+<div><label>Lateralidade</label><select id="oma_lado"><option value="uni">Unilateral</option><option value="bi">Bilateral</option></select></div>
+</div>
+<div class="checks" style="margin-top:10px">
+<label class="check"><input type="checkbox" id="oma_grave"> Sinais de gravidade <span style="font-weight:400;color:var(--gray)">(otalgia moderada/intensa, ≥48h ou febre ≥39 °C)</span></label>
+<label class="check"><input type="checkbox" id="oma_observar"> Optar por observação inicial, se elegível, com reavaliação garantida em 48–72h</label>
 <label class="check"><input type="checkbox" id="oma_noPO"> Não ingere / não tolera VO</label>
 <label class="check"><input type="checkbox" id="oma_aler"> Alérgico à amoxicilina</label>
 <label class="check"><input type="checkbox" id="oma_creche"> Frequenta creche <span style="font-weight:400;color:var(--gray)">(dose dobrada se também &lt;2 anos, aplicado automaticamente)</span></label>
@@ -198,7 +205,6 @@ button{width:100%;padding:14px;border:0;border-radius:10px;background:var(--navy
 <!-- ================= SINUSITE ================= -->
 <div id="sinusiteModule" class="path-module hidden">
 <div class="card"><h2>Sinusite Bacteriana Aguda</h2>
-<div class="alert info" id="sin_idadeTxt" style="margin-bottom:10px">Idade considerada: informe no topo.</div>
 <div class="checks">
 <label class="check"><input type="checkbox" id="sin_noPO"> Não ingere / não tolera VO</label>
 <label class="check"><input type="checkbox" id="sin_creche"> Frequenta creche / prevalência de pneumococo resistente na comunidade <span style="font-weight:400;color:var(--gray)">(dose dobrada se também &lt;2 anos, aplicado automaticamente)</span></label>
@@ -214,7 +220,6 @@ button{width:100%;padding:14px;border:0;border-radius:10px;background:var(--navy
 <div><label>Apresentação</label><select id="itu_tipo" onchange="toggleShow('itu_febril_wrap',this.value==='febril')">
 <option value="afebril">ITU afebril (baixa)</option><option value="febril">ITU febril (alta / pielonefrite)</option></select></div>
 <div id="itu_febril_wrap" class="hidden" style="margin-top:10px">
-<div class="alert info" id="itu_idadeTxt" style="margin-bottom:10px">Idade considerada: informe no topo.</div>
 <div class="checks">
 <label class="check"><input type="checkbox" id="itu_urosepse"> Urosepse ou bacteremia</label>
 <label class="check"><input type="checkbox" id="itu_imuno"> Imunocomprometido</label>
@@ -229,7 +234,9 @@ button{width:100%;padding:14px;border:0;border-radius:10px;background:var(--navy
 <div id="diarreiaModule" class="path-module hidden">
 <div class="card"><h2>Diarreia Bacteriana</h2>
 <div class="checks">
-<label class="check"><input type="checkbox" id="dia_sist"> Sintomas sistêmicos importantes</label>
+<label class="check"><input type="checkbox" id="dia_disenteria"> Disenteria com queda do estado geral / comprometimento sistêmico</label>
+<label class="check"><input type="checkbox" id="dia_colera"> Suspeita de cólera</label>
+<label class="check"><input type="checkbox" id="dia_outra"> Outra indicação etiológica ou clínica definida</label>
 <label class="check"><input type="checkbox" id="dia_semalt"> Sem outra alternativa segura e eficaz (habilita ciprofloxacino)</label>
 </div>
 <br><button onclick="calcDiarreia()">GERAR CONDUTA — DIARREIA BACTERIANA</button></div>
@@ -238,7 +245,7 @@ button{width:100%;padding:14px;border:0;border-radius:10px;background:var(--navy
 <!-- ================= MENINGITE ================= -->
 <div id="meningiteModule" class="path-module hidden">
 <div class="card"><h2>Meningite — tratamento empírico</h2>
-<div><label>Faixa etária <span style="font-weight:400;color:var(--gray)">(pré-selecionada a partir da idade informada no topo — ajuste se necessário)</span></label><select id="men_faixa">
+<div><label>Faixa etária</label><select id="men_faixa">
 <option value="rn">Recém-nascido</option>
 <option value="1a3">1 a 3 meses</option>
 <option value="3a5">3 meses a 5 anos</option>
@@ -246,6 +253,10 @@ button{width:100%;padding:14px;border:0;border-radius:10px;background:var(--navy
 </select></div>
 <div class="checks" style="margin-top:10px">
 <label class="check"><input type="checkbox" id="men_meningo"> Quadro sugestivo de sepse meningocócica (favorece monoterapia com ceftriaxona, 3m–5a)</label>
+<label class="check"><input type="checkbox" id="men_dexa" onchange="toggleShow('men_dexa_wrap',this.checked)"> Calcular dexametasona adjuvante</label>
+</div>
+<div id="men_dexa_wrap" class="hidden" style="margin-top:10px">
+<label>Apresentação da dexametasona</label><select id="men_dexaConc"><option value="4">4 mg/mL</option><option value="8">8 mg/mL</option></select>
 </div>
 <br><button onclick="calcMeningite()">GERAR CONDUTA — MENINGITE</button></div>
 </div>
@@ -257,14 +268,13 @@ button{width:100%;padding:14px;border:0;border-radius:10px;background:var(--navy
 <option value="amb">Ambulatorial</option><option value="hosp">Hospitalar</option></select></div>
 
 <div id="pnc_amb_wrap" style="margin-top:10px">
-<div class="alert info" style="margin-bottom:10px">Faixa etária considerada automaticamente: <b id="pnc_faixaTxt">—</b> (a partir da idade informada no topo).</div>
 <div class="checks">
-<label class="check" id="pnc_atipica_wrap"><input type="checkbox" id="pnc_atipica"> Suspeita de pneumonia atípica <span style="font-weight:400;color:var(--gray)">(tratamento válido apenas se &gt;5 anos)</span></label>
+<label class="check" id="pnc_atipica_wrap"><input type="checkbox" id="pnc_atipica"> Suspeita de pneumonia atípica</label>
 <label class="check"><input type="checkbox" id="pnc_alergia"> Alérgico a penicilinas</label>
 </div></div>
 
 <div id="pnc_hosp_wrap" class="hidden" style="margin-top:10px">
-<label>Condição clínica <span style="font-weight:400;color:var(--gray)">(opções filtradas pela idade informada no topo)</span></label>
+<label>Condição clínica</label>
 <select id="pnc_cond" onchange="pncCondChanged()">
 <option value="rn2m" data-min="0" data-max="2">RN a 2 meses</option>
 <option value="gt3m" data-min="3" data-max="9999">&gt; 3 meses (sem outras condições abaixo)</option>
@@ -322,19 +332,9 @@ button{width:100%;padding:14px;border:0;border-radius:10px;background:var(--navy
 <div id="result" class="card result">
 <h2>Resultado — Conduta e Prescrição</h2>
 <div id="out"><div class="alert info result-placeholder"><div><b>O resultado aparecerá aqui.</b><br>Informe os dados do paciente, escolha o quadro clínico e clique em “Gerar conduta”.</div></div></div>
-<div class="alert warn"><b>Conferência obrigatória:</b> valide protocolo institucional vigente, cultura/antibiograma, função renal, alergias, apresentação disponível e cálculo final antes de prescrever. A fundamentação completa está descrita abaixo.</div>
+<div class="alert warn"><b>Conferência obrigatória:</b> valide protocolo institucional vigente, cultura/antibiograma, função renal, alergias, apresentação disponível e cálculo final antes de prescrever.</div>
 </div>
 
-<div class="card source">
-<h2 style="font-size:17px;margin-bottom:10px">Base documental</h2>
-<b>Conferência obrigatória:</b> a normatização HCA foi elaborada em agosto/2023 e trazia revisão prevista para agosto/2025. Portanto, este HTML preserva o HCA como base institucional solicitada, mas sinaliza inconsistências internas e usa RFOFOS/Pronto Socorro apenas para confirmar apresentações, reconstituições e regras práticas. Confirme validação institucional atual, cultura/antibiograma, função renal, alergias, apresentação disponível e cálculo final antes de prescrever.<br><br>
-<b>Base documental e hierarquia aplicada:</b><br>
-• <b>Fonte principal para indicação, escolha, dose, via e duração:</b> “Normatização de Antibioticoterapia Inicial em Pediatria” — HCA Dr. Severino Bezerra de Carvalho, Campina Grande, elaborada em agosto/2023. O próprio documento previa revisão em agosto/2025; a calculadora exibe alertas quando o texto contém lacunas ou limites conflitantes.<br>
-• <b>Fonte para apresentações, reconstituição, concentração máxima de infusão e conversão em mL:</b> RFOFOS 2026 — Hospital Infantil Albert Sabin, atualizado em fevereiro/2026.<br>
-• <b>Confirmação complementar de regras práticas em mL:</b> “Prescrição no Pronto Socorro — Pediatria, ficha verde à vermelha”, edição 2026. Foi usado sobretudo para confirmar macetes de suspensão oral e a opção de reconstituição da Penicilina Benzatina a 300.000 UI/mL; a bula do produto local continua prevalecendo para o volume final.<br><br>
-<b>Correções relevantes desta versão:</b> SMX+TMP passou a ser calculado explicitamente pelos dois componentes (relação 5:1); Ampicilina+Sulbactam usa a concentração equivalente de ampicilina; Ceftriaxona mostra volumes EV e IM separadamente; Cefepime respeita o teto diário quando assim escrito no HCA; aminoglicosídeos e Piperacilina/Tazobactam geram mL; e a lógica da OMA separa conjuntivite purulenta da indicação de dose alta com clavulanato.<br><br>
-<b>Notas técnicas:</b> Metronidazol suspensão é convertido pelo teor ativo de 25 mg/mL. Para fármacos sem formulação líquida padronizada nas fontes, a calculadora mantém a dose em mg e exige confirmação da apresentação. O ajuste renal é um apoio baseado na tabela HCA e não substitui farmacocinética/níveis séricos quando indicados.
-</div>
 </aside>
 </div>
 </main>
@@ -366,13 +366,8 @@ function faixaEtariaLabel(){
  return{v:'gt5',t:'> 5 anos'};
 }
 function onPatientChange(){
- // painel informativo de idade
- const m=ageMonths(); const info=$('ageAutoInfo');
- if(Number.isFinite(m)&&m>=0){
-  const anos=(m/12).toFixed(1);
-  info.style.display='block';
-  info.innerHTML=`<b>Idade considerada:</b> ${round(m,1)} meses (≈ ${anos} anos) — ${isGt5y()?'&gt; 5 anos':'≤ 5 anos'}${isLt2y()?', &lt; 2 anos':''}${isLt2m()?', &lt; 2 meses':''}. Os critérios de idade dos protocolos abaixo (OMA, sinusite, pneumonia, ITU, meningite) são aplicados automaticamente a partir deste valor.`;
- } else { info.style.display='none' }
+ // A idade é aplicada automaticamente nos módulos, sem ocupar espaço com um painel explicativo.
+ const m=ageMonths();
  // preterm k só relevante <1 ano
  toggleShow('renal_pretermWrap', m<12);
  // painel renal
@@ -387,11 +382,6 @@ function onPatientChange(){
  // pneumonia hospitalar: filtrar opções por idade
  if(typeof filterPncCondOptions==='function') filterPncCondOptions();
  if(typeof pncToggle==='function' && $('pneumoNCModule') && !$('pneumoNCModule').classList.contains('hidden')) pncToggle();
- // OMA / Sinusite / ITU: mostrar idade considerada
- const idadeFrase = Number.isFinite(m) ? `${round(m,1)} meses (≈ ${(m/12).toFixed(1)} anos)` : 'informe a idade no topo';
- if($('oma_idadeTxt')) $('oma_idadeTxt').innerHTML=`Idade considerada: <b>${idadeFrase}</b>${Number.isFinite(m)?(isLt2y()?' — &lt; 2 anos':' — ≥ 2 anos'):''}.`;
- if($('sin_idadeTxt')) $('sin_idadeTxt').innerHTML=`Idade considerada: <b>${idadeFrase}</b>${Number.isFinite(m)?(isLt2y()?' — &lt; 2 anos':' — ≥ 2 anos'):''}.`;
- if($('itu_idadeTxt')) $('itu_idadeTxt').innerHTML=`Idade considerada: <b>${idadeFrase}</b>${Number.isFinite(m)?(isLt2m()?' — &lt; 2 meses (critério de internação aplicado automaticamente)':' — ≥ 2 meses'):''}.`;
 }
 function kFactor(){
  const m=ageMonths();
@@ -808,9 +798,8 @@ function calcImpetigo(){
 /* ===================== ITU ===================== */
 function calcITU(){
  if(!checkPatient())return;
- let out='';
+ let out=`<div class="alert info"><b>Antes do antibiótico:</b> colher EAS e urocultura; se febre ou sintomas sistêmicos, considerar hemograma e PCR.</div>`;
  if($('itu_tipo').value==='afebril'){
-  out+=`<div class="alert info"><b>ITU afebril:</b> coletar EAS/urocultura antes do antibiótico quando possível e ajustar ao antibiograma.</div>`;
   out+=drugDia('Nitrofurantoína',5,7,4,400,'VO','10 dias','Não usar em suspeita de pielonefrite; apresentação líquida não padronizada','none');
   out+=drugDia('Cefalexina',50,100,4,2000,'VO','10 dias','',50,'250 mg/5 mL');
   out+=tmpSmxOralBox('Sulfametoxazol + Trimetoprima',8,12,2,'10 dias','Dose do HCA expressa pelo componente trimetoprima');
@@ -837,7 +826,12 @@ function calcITU(){
 /* ===================== DIARREIA BACTERIANA ===================== */
 function calcDiarreia(){
  if(!checkPatient())return;
- let out=`<div class="alert info"><b>Antibiótico não é rotineiro em toda diarreia:</b> usar apenas quando houver indicação etiológica/clínica. Priorizar hidratação e coleta de exames quando indicada.</div>`;
+ const indicada=yes('dia_disenteria')||yes('dia_colera')||yes('dia_outra');
+ if(!indicada){
+  finish(`<div class="alert warn"><b>Antibióticos bloqueados:</b> nenhuma indicação foi selecionada. Priorizar hidratação e avaliação etiológica; liberar o cálculo somente diante de disenteria com comprometimento sistêmico, suspeita de cólera ou outra indicação definida.</div>`);
+  return;
+ }
+ let out=`<div class="alert info"><b>Indicação selecionada:</b> antibioticoterapia liberada. Manter hidratação e ajustar a conduta ao agente provável, exames e evolução clínica.</div>`;
  const w=W();
  const d1=Math.min(12*w,500),d24=Math.min(6*w,250);
  out+=rxBox('Azitromicina','12 mg/kg no 1º dia; 6 mg/kg/dia do 2º ao 4º dia • VO • 3–5 dias',
@@ -845,7 +839,7 @@ function calcDiarreia(){
   'Suspensão 200 mg/5 mL = 40 mg/mL. Máximos HCA: 500 mg no 1º dia e 250 mg nos dias seguintes.');
  out+=drugDiaMulti('Ceftriaxona',50,50,[1,2],1500,'EV/IM','3–5 dias','Opção parenteral',100,'');
  if(yes('dia_semalt')) out+=drugDia('Ciprofloxacino',20,20,2,800,'EV','3–5 dias','Usar em menores de 18 anos apenas se não houver alternativa segura e eficaz',2,'solução 2 mg/mL');
- if(yes('dia_sist')) out+=drugDiaMulti('Ceftriaxona',50,75,[1,2],2000,'EV/IM','7 dias','Priorizar em sintomas sistêmicos',100,'');
+ if(yes('dia_disenteria')) out+=drugDiaMulti('Ceftriaxona',50,75,[1,2],2000,'EV/IM','7 dias','Alternativa do HCA para quadro sistêmico; confirmar a indicação etiológica',100,'');
  finish(out);
 }
 
@@ -853,7 +847,16 @@ function calcDiarreia(){
 function calcMeningite(){
  if(!checkPatient())return;
  const fx=$('men_faixa').value,w=W();
- let out=`<div class="alert danger"><b>Meningite bacteriana suspeita:</b> emergência. Colher culturas sem atrasar antibiótico, avaliar dexametasona conforme contexto e implementar isolamento quando indicado.</div>`;
+ let out=`<div class="alert danger"><b>Meningite bacteriana suspeita:</b> emergência. Colher culturas sem atrasar antibiótico e implementar isolamento quando indicado.</div>`;
+ if(yes('men_dexa')){
+  const conc=parseFloat($('men_dexaConc').value)||4;
+  const dose=0.15*w;
+  const vol=dose/conc;
+  out+=rxBox('Dexametasona',
+   `0,15 mg/kg/dose de 6/6h • EV • iniciar idealmente 10–20 minutos antes da primeira dose do antibiótico`,
+   `${round(dose,2)} mg/dose = ${round(vol,2)} mL/dose (${conc} mg/mL)`,
+   'Infundir em aproximadamente 30 minutos. Se o antibiótico já precisar ser iniciado, não atrasar a antibioticoterapia para administrar o corticoide.');
+ }
  if(fx==='rn'){
   out+=`<div class="alert info"><b>Esquema:</b> Cefotaxima + Ampicilina; considerar Gentamicina.</div>`;
   out+=drugDiaMulti('Cefotaxima',200,300,[4,6],6000,'EV','conforme etiologia/evolução','O texto da linha do HCA cita máximo 12 g/dia, mas a coluna de dose máxima indica 6 g/dia; foi aplicado o teto conservador de 6 g/dia. RFOFOS admite até 12 g/dia — confirmar intenção institucional',100,'100 mg/mL');
@@ -886,7 +889,6 @@ function pncToggle(){
  const hosp=$('pnc_local').value==='hosp';
  toggleShow('pnc_amb_wrap',!hosp); toggleShow('pnc_hosp_wrap',hosp);
  filterPncCondOptions(); pncCondChanged();
- const fx=faixaEtariaLabel(); if($('pnc_faixaTxt')) $('pnc_faixaTxt').textContent=fx?fx.t:'informe a idade';
  if($('pnc_atipica_wrap')) $('pnc_atipica_wrap').style.display=isGt5y()?'flex':'none';
  if(!isGt5y()&&$('pnc_atipica')) $('pnc_atipica').checked=false;
 }
@@ -1001,7 +1003,35 @@ function calcPneumoNoso(){
 /* ===================== OMA ===================== */
 function calcOMA(){
  if(!checkPatient())return;
+ const diag=$('oma_diag').value;
+ if(!diag){
+  finish(`<div class="alert warn"><b>Confirmação diagnóstica necessária:</b> selecione se há abaulamento/otorreia compatível ou apenas hiperemia.</div>`);
+  return;
+ }
+ if(diag==='hiperemia'){
+  finish(`<div class="alert warn"><b>OMA não confirmada:</b> hiperemia isolada da membrana timpânica, sem abaulamento ou otorreia compatível, não confirma o diagnóstico. Reavaliar o quadro antes de prescrever antibiótico.</div>`);
+  return;
+ }
+ const meses=ageMonths();
+ const grave=yes('oma_grave');
+ const bilateral=$('oma_lado').value==='bi';
+ const resistencia=yes('oma_recorr')||yes('oma_atb30')||yes('oma_falha');
+ const observacaoElegivel=!grave && meses>=6 && (meses>=24 || !bilateral) && !resistencia && !yes('oma_conj') && !yes('oma_noPO');
  let out='';
+ if(yes('oma_observar')){
+  if(observacaoElegivel){
+   finish(`<div class="alert ok"><b>Observação inicial é uma opção:</b> analgesia, orientação de sinais de alarme e reavaliação em 48–72h. Iniciar antibiótico se houver piora ou ausência de melhora.</div>`);
+   return;
+  }
+  const motivos=[];
+  if(meses<6) motivos.push('idade inferior a 6 meses');
+  if(grave) motivos.push('sinais de gravidade');
+  if(meses>=6&&meses<24&&bilateral) motivos.push('OMA bilateral entre 6 e 23 meses');
+  if(resistencia) motivos.push('recorrência, uso recente de antibiótico ou falha terapêutica');
+  if(yes('oma_conj')) motivos.push('conjuntivite purulenta associada');
+  if(yes('oma_noPO')) motivos.push('intolerância à via oral');
+  out+=`<div class="alert warn"><b>Observação não elegível:</b> ${motivos.join('; ')||'critérios clínicos selecionados'}. O cálculo abaixo considera antibioticoterapia.</div>`;
+ }
  if(yes('oma_noPO')){
   out+=drugPerDose('Ceftriaxona',50,50,1,1000,'IM/EV','pelo menos 3 dias','Não tolera VO',100,'');
   finish(out);return;
@@ -1010,7 +1040,6 @@ function calcOMA(){
   out+=drugDia('Claritromicina',15,15,2,1000,'VO','10 dias','Alergia à amoxicilina; apresentação líquida não padronizada no RFOFOS','none');
   finish(out);return;
  }
- const resistencia=yes('oma_recorr')||yes('oma_atb30')||yes('oma_falha');
  if(resistencia){
   out+=drugDia('Amoxicilina + Clavulanato',80,90,2,4000,'VO','10 dias','OMA recorrente, uso recente de ATB ou falha em 48–72h; dose pelo componente amoxicilina','#clavConc');
  }else if(yes('oma_conj')){
@@ -1020,7 +1049,6 @@ function calcOMA(){
  }else{
   out+=drugDiaMulti('Amoxicilina',40,50,[2,3],4000,'VO','10 dias','Dose habitual','#amoxConc');
  }
- out+=`<div class="alert info"><b>Lógica atualizada:</b> conjuntivite purulenta isolada direciona para amoxicilina-clavulanato em dose habitual; a dose alta com clavulanato fica reservada a recorrência, antibiótico nos últimos 30 dias ou falha terapêutica.</div>`;
  finish(out);
 }
 
