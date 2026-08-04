@@ -3,14 +3,14 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Calculadora de Antibioticoterapia Pediátrica — HCA</title>
+<title>Calculadora de Antibióticos — HCA e RFOFOS</title>
 <style>
 :root{--navy:#17365d;--blue:#315d9b;--light:#eef4fb;--green:#dcebd2;--yellow:#fff1b8;--red:#ffe1df;--gray:#667085;--mlbg:#eafaf0;--mlbord:#3fa563}
 *{box-sizing:border-box} body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;margin:0;background:#f5f7fa;color:#172033}
 header{background:linear-gradient(135deg,var(--navy),var(--blue));color:white;padding:24px 18px}
 header .wrap{max-width:1600px;margin:auto}main{max-width:1600px;margin:auto} h1{margin:0 0 7px;font-size:26px} h2{color:var(--navy);margin-top:0}
 .subtitle{opacity:.92}.badge{display:inline-block;background:#fff;color:var(--navy);padding:5px 9px;border-radius:999px;font-size:12px;font-weight:700;margin-top:10px;margin-right:6px}
-main{padding:14px}.app-shell{display:grid;grid-template-columns:minmax(420px,0.95fr) minmax(520px,1.05fr);gap:14px;align-items:start}.left-pane,.right-pane{height:calc(100dvh - 142px);min-height:480px;overflow-y:auto;scrollbar-gutter:stable;padding:2px 5px 8px 2px}.right-pane{border-left:1px solid #dbe2ea;padding-left:14px}.pane-heading{position:sticky;top:0;z-index:5;background:#f5f7fa;padding:3px 0 9px;margin-bottom:1px;font-size:12px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:var(--gray)}.card{background:white;border-radius:14px;padding:18px;margin-bottom:16px;box-shadow:0 3px 14px #1c35551a;border:1px solid #e6eaf0}
+main{padding:14px}.app-shell{display:grid;grid-template-columns:minmax(420px,0.95fr) minmax(520px,1.05fr);gap:14px;align-items:start}.left-pane,.right-pane{height:calc(100dvh - 122px);min-height:480px;overflow-y:auto;scrollbar-gutter:stable;padding:2px 5px 8px 2px}.right-pane{border-left:1px solid #dbe2ea;padding-left:14px}.pane-heading{position:sticky;top:0;z-index:5;background:#f5f7fa;padding:3px 0 9px;margin-bottom:1px;font-size:12px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:var(--gray)}.card{background:white;border-radius:14px;padding:18px;margin-bottom:16px;box-shadow:0 3px 14px #1c35551a;border:1px solid #e6eaf0}
 .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px}.grid4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:13px}.left-pane .grid3,.left-pane .grid4{grid-template-columns:repeat(2,minmax(0,1fr))}.left-pane .pathChoice{grid-template-columns:repeat(2,minmax(0,1fr))}
 label{display:block;font-size:13px;font-weight:700;color:#344054;margin-bottom:6px} input,select{width:100%;padding:11px;border:1px solid #cbd5e1;border-radius:9px;background:white;font-size:15px}
 .checks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.check{display:flex;gap:9px;align-items:flex-start;padding:10px;border:1px solid #dde3eb;border-radius:9px;background:#fafbfc}.check input{width:auto;margin-top:3px}
@@ -33,9 +33,8 @@ button{width:100%;padding:14px;border:0;border-radius:10px;background:var(--navy
 </style>
 </head>
 <body>
-<header><div class="wrap"><h1>Calculadora de Antibioticoterapia Inicial em Pediatria</h1>
-<div class="subtitle">Escolha, dose e duração: protocolo HCA • Apresentações, reconstituição e conversão em mL: RFOFOS 2026 • Regras práticas complementares: Prescrição no Pronto Socorro Pediatria 2026</div>
-<span class="badge">Atualizado em 04/08/2026</span><span class="badge">uso clínico de apoio</span><span class="badge">funcionamento offline</span></div></header>
+<header><div class="wrap"><h1>CALCULADORA DE ANTIBIÓTICOS</h1>
+<div class="subtitle">Feita com base no <strong>PROTOCOLO DO HCA</strong>, associado ao material <strong>RFOFOS 2026</strong>.</div></div></header>
 <main>
 <div class="app-shell">
 <section class="left-pane" aria-label="Dados e seleção do tratamento">
@@ -323,15 +322,17 @@ button{width:100%;padding:14px;border:0;border-radius:10px;background:var(--navy
 <div id="result" class="card result">
 <h2>Resultado — Conduta e Prescrição</h2>
 <div id="out"><div class="alert info result-placeholder"><div><b>O resultado aparecerá aqui.</b><br>Informe os dados do paciente, escolha o quadro clínico e clique em “Gerar conduta”.</div></div></div>
-<div class="alert warn"><b>Conferência obrigatória:</b> a normatização HCA foi elaborada em agosto/2023 e trazia revisão prevista para agosto/2025. Portanto, este HTML preserva o HCA como base institucional solicitada, mas sinaliza inconsistências internas e usa RFOFOS/Pronto Socorro apenas para confirmar apresentações, reconstituições e regras práticas. Confirme validação institucional atual, cultura/antibiograma, função renal, alergias, apresentação disponível e cálculo final antes de prescrever.</div>
+<div class="alert warn"><b>Conferência obrigatória:</b> valide protocolo institucional vigente, cultura/antibiograma, função renal, alergias, apresentação disponível e cálculo final antes de prescrever. A fundamentação completa está descrita abaixo.</div>
 </div>
 
 <div class="card source">
+<h2 style="font-size:17px;margin-bottom:10px">Base documental</h2>
+<b>Conferência obrigatória:</b> a normatização HCA foi elaborada em agosto/2023 e trazia revisão prevista para agosto/2025. Portanto, este HTML preserva o HCA como base institucional solicitada, mas sinaliza inconsistências internas e usa RFOFOS/Pronto Socorro apenas para confirmar apresentações, reconstituições e regras práticas. Confirme validação institucional atual, cultura/antibiograma, função renal, alergias, apresentação disponível e cálculo final antes de prescrever.<br><br>
 <b>Base documental e hierarquia aplicada:</b><br>
 • <b>Fonte principal para indicação, escolha, dose, via e duração:</b> “Normatização de Antibioticoterapia Inicial em Pediatria” — HCA Dr. Severino Bezerra de Carvalho, Campina Grande, elaborada em agosto/2023. O próprio documento previa revisão em agosto/2025; a calculadora exibe alertas quando o texto contém lacunas ou limites conflitantes.<br>
 • <b>Fonte para apresentações, reconstituição, concentração máxima de infusão e conversão em mL:</b> RFOFOS 2026 — Hospital Infantil Albert Sabin, atualizado em fevereiro/2026.<br>
-• <b>Confirmação complementar de regras práticas em mL:</b> “Prescrição no Pronto Socorro — Pediatria, ficha verde à vermelha”, edição 2026. Foi usado sobretudo para confirmar macetes de suspensão oral e a opção de reconstituição da Penicilina Benzatina a 300.000 UI/mL; a bula do produto local continua prevalecendo para o volume final.<br>
-<b>Correções relevantes desta versão:</b> SMX+TMP passou a ser calculado explicitamente pelos dois componentes (relação 5:1); Ampicilina+Sulbactam usa a concentração equivalente de ampicilina; Ceftriaxona mostra volumes EV e IM separadamente; Cefepime respeita o teto diário quando assim escrito no HCA; aminoglicosídeos e Piperacilina/Tazobactam geram mL; e a lógica da OMA separa conjuntivite purulenta da indicação de dose alta com clavulanato.<br>
+• <b>Confirmação complementar de regras práticas em mL:</b> “Prescrição no Pronto Socorro — Pediatria, ficha verde à vermelha”, edição 2026. Foi usado sobretudo para confirmar macetes de suspensão oral e a opção de reconstituição da Penicilina Benzatina a 300.000 UI/mL; a bula do produto local continua prevalecendo para o volume final.<br><br>
+<b>Correções relevantes desta versão:</b> SMX+TMP passou a ser calculado explicitamente pelos dois componentes (relação 5:1); Ampicilina+Sulbactam usa a concentração equivalente de ampicilina; Ceftriaxona mostra volumes EV e IM separadamente; Cefepime respeita o teto diário quando assim escrito no HCA; aminoglicosídeos e Piperacilina/Tazobactam geram mL; e a lógica da OMA separa conjuntivite purulenta da indicação de dose alta com clavulanato.<br><br>
 <b>Notas técnicas:</b> Metronidazol suspensão é convertido pelo teor ativo de 25 mg/mL. Para fármacos sem formulação líquida padronizada nas fontes, a calculadora mantém a dose em mg e exige confirmação da apresentação. O ajuste renal é um apoio baseado na tabela HCA e não substitui farmacocinética/níveis séricos quando indicados.
 </div>
 </aside>
